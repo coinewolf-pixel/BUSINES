@@ -126,6 +126,9 @@ input,select,textarea{font-family:inherit;font-size:16px}
 .item .name{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item .sub{font-size:13px;color:var(--muted);margin-top:2px}
 .item .sub.green{color:var(--ok)}
+.item.worker{flex-wrap:wrap}
+.item.worker .main{flex:1 1 calc(100% - 60px)}
+.item.worker .actions{flex:1 0 100%}
 .item .amt{text-align:right;font-weight:800;font-size:16px;white-space:nowrap}
 .iconbtn{width:34px;height:34px;border-radius:10px;background:var(--surface-2);display:inline-flex;align-items:center;justify-content:center;color:var(--muted);flex:0 0 auto;transition:filter .15s}
 .iconbtn:active{filter:brightness(.92)}
@@ -405,7 +408,7 @@ function viewWorkers(){
   var items=list.map(function(w){
     var statusChip=w.active?'<span class="chip green">Работает</span>':'<span class="chip gray">Уволен</span>';
     var pm=workerPaidMonth(w);
-    return '<div class="card item"'+(w.active?'':' style="opacity:.72"')+'><div class="tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg></div>'+
+    return '<div class="card item worker"'+(w.active?'':' style="opacity:.72"')+'><div class="tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg></div>'+
       '<div class="main"><div class="name">'+esc(w.name)+'</div>'+
       '<div class="sub">'+(w.position?esc(w.position):'сотрудник')+(w.salary?' · оклад '+fmt(w.salary):'')+'</div>'+
       '<div class="sub">'+statusChip+(w.hired?' <span class="muted">с '+esc(dateRu(w.hired))+'</span>':'')+'</div>'+
