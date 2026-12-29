@@ -13,6 +13,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -71,6 +72,10 @@ public class MainActivity extends Activity {
             });
         }
         setContentView(root);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) { // светлые значки на зелёном фоне
+            int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            getWindow().getInsetsController().setSystemBarsAppearance(0, light);
+        }
         web.loadUrl("file:///android_asset/index.html");
     }
 
