@@ -4,13 +4,13 @@ plugins {
 
 android {
     namespace 'com.biznes.app'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
-        applicationId 'com.biznes.app'
+        applicationId 'com.coinewolfpixel.biznes'
         minSdk 24
-        targetSdk 34
-        versionCode 1
+        targetSdk 36
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int)
         versionName '1.0'
     }
 
@@ -29,7 +29,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.release
+            if (System.getenv('KEYSTORE_FILE')) signingConfig signingConfigs.release
         }
     }
 
