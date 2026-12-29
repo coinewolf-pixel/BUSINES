@@ -41,7 +41,7 @@ def back(): sh("input keyevent 4"); time.sleep(2)
 
 subprocess.run(["adb", "root"]); time.sleep(5); subprocess.run(["adb", "wait-for-device"])
 launch(); shot("start"); print("WebView", ev("navigator.userAgent"))
-ok("запуск и мост", ev("!!A && document.querySelectorAll('.nav-btn').length") == 5)
+ok("запуск и мост", ev("!!A && document.querySelectorAll('.nav-btn').length") == 6)
 ev(open("tests/fixture.js").read()); time.sleep(1); shot("home")
 ev("(function(){var c=state.clients[2];c.due=todayISO();c.name='Тест Сегодня';save();render();})()")
 if new:
@@ -65,7 +65,7 @@ ok("файл для отправки читается", c.startswith('{"settings
 ev("ACT.dial('c1')"); time.sleep(4); ok("звонилка", "ial" in top(), top()); shot("dial"); back(); back(); launch()
 ev("A.openUrl('https://example.com/')"); time.sleep(2); ok("чужие ссылки закрыты", P in top(), top())
 ev("state.settings.cc='374';ACT.whatsapp('c1')"); time.sleep(5); ok("WhatsApp открывает ссылку", P not in top(), top()); shot("wa")
-ev("nav('table');ACT.qtype('debt');document.getElementById('q_name').value='Новый';document.getElementById('q_amt').value='5000';ACT.qadd()"); time.sleep(3); shot("table"); ok("таблица, быстрый долг", ev("remain(state.clients[0])") == 5000); ev("ACT.qtype('exp')"); time.sleep(1); shot("table2")
+launch(); ev("nav('table');ACT.qtype('debt');document.getElementById('q_name').value='Новый';document.getElementById('q_amt').value='5000';ACT.qadd()"); time.sleep(3); shot("table"); ok("таблица, быстрый долг", ev("remain(state.clients[0])") == 5000); ev("ACT.qtype('exp')"); time.sleep(1); shot("table2")
 sh(f"am force-stop {P}"); launch(); ok("данные после перезапуска", ev("state.clients.length") == 4)
 ev("ACT.pinSet();'12341234'.split('').forEach(pinKey)"); time.sleep(1); ok("PIN поставлен", ev("!!getPin()"))
 sh(f"am force-stop {P}"); launch(); shot("lock"); ok("вход закрыт", ev("pinMode") == "enter")
