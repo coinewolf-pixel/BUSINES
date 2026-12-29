@@ -32,7 +32,7 @@ def tap(rx, tries=8):
         sh("uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml")
         for n in re.findall(r"<node [^>]*>", x):
             t = re.search(r' text="([^"]*)"', n)[1]
-            if re.fullmatch(rx, t, re.I):
+            if re.fullmatch(rx, t, re.I) and 'enabled="true"' in n:
                 a = list(map(int, re.findall(r"\d+", re.search(r'bounds="([^"]*)"', n)[1])))
                 sh(f"input tap {(a[0]+a[2])//2} {(a[1]+a[3])//2}"); time.sleep(2); return True
         time.sleep(1)
