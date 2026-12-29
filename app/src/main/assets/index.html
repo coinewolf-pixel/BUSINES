@@ -4,10 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b4537">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
 <title>Мой бизнес — учёт</title>
-<meta name="claude:search" content="Рабочее приложение для учёта небольшого бизнеса на русском, в спокойной бухгалтерской эстетике: клиенты и долги (оплачено, остаток, история оплат по датам), машины, работники с приёмом, увольнением и выданной за месяц зарплатой, расходы, баланс за месяц и напоминания о сроках. Выбор валюты, резервная копия, данные на устройстве, работает офлайн.">
+<meta name="claude:search" content="Рабочее приложение для учёта небольшого бизнеса на русском: клиенты и история долгов, оплаты, доход и расход по машинам, работники с авансами и штрафами, отчёт по месяцам, напоминания, копия данных файлом, вход по PIN-коду. Работает офлайн.">
 <style>
 :root{
   --bg:#eef1ef; --surface:#ffffff; --surface-2:#f3f6f4;
@@ -50,7 +48,7 @@ input,select,textarea{font-family:inherit;font-size:16px}
 <header class="top">
   <div class="top-inner app">
     <h1 class="top-title" id="topTitle">Мой бизнес</h1>
-    <button class="top-date" id="topDate"></button>
+    <button class="top-date" id="topDate" data-a="go" data-id="home"></button>
   </div>
 </header>
 <style>
@@ -64,15 +62,15 @@ input,select,textarea{font-family:inherit;font-size:16px}
 
 <nav class="nav">
   <div class="nav-inner app">
-    <button class="nav-btn" data-nav="home">
+    <button class="nav-btn" data-a="go" data-id="home">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>Главная</span></button>
-    <button class="nav-btn" data-nav="clients">
+    <button class="nav-btn" data-a="go" data-id="clients">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><path d="M16 5.5a3 3 0 0 1 0 6"/><path d="M17 15c2.4.4 4 2.2 4 5"/></svg><span>Клиенты</span></button>
-    <button class="nav-btn" data-nav="expenses">
+    <button class="nav-btn" data-a="go" data-id="expenses">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7.5h18v11H3z"/><path d="M3 10.5h18"/><circle cx="17" cy="14.5" r="1.3"/></svg><span>Расходы</span></button>
-    <button class="nav-btn" data-nav="cars">
+    <button class="nav-btn" data-a="go" data-id="cars">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 13l1.6-4.2A2 2 0 0 1 7.5 7.5h9a2 2 0 0 1 1.9 1.3L20 13"/><path d="M3 13h18v4H3z"/><circle cx="7" cy="17.5" r="1.4"/><circle cx="17" cy="17.5" r="1.4"/></svg><span>Машины</span></button>
-    <button class="nav-btn" data-nav="more">
+    <button class="nav-btn" data-a="go" data-id="more">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>Ещё</span></button>
   </div>
 </nav>
@@ -160,7 +158,7 @@ input,select,textarea{font-family:inherit;font-size:16px}
 
 <div id="scrim" class="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <style>
-.scrim{position:fixed;inset:0;background:rgba(11,20,16,.5);z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.scrim{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(11,20,16,.5);z-index:60;display:flex;align-items:flex-end;justify-content:center}
 .scrim[hidden]{display:none}
 .sheet{width:100%;max-width:600px;background:var(--surface);border:1px solid var(--line);border-radius:20px 20px 0 0;max-height:92vh;overflow:auto;padding:18px 18px calc(22px + env(safe-area-inset-bottom));animation:up .22s ease;box-shadow:var(--shadow)}
 @media(min-width:620px){.scrim{align-items:center}.sheet{border-radius:20px;max-height:88vh}}
@@ -177,416 +175,549 @@ input,select,textarea{font-family:inherit;font-size:16px}
 <div id="toast" class="toast" hidden></div>
 <style>.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:var(--text);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:80;box-shadow:var(--shadow);max-width:90vw}</style>
 
+<div id="lock" class="lock" hidden></div>
+<style>
+.month{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
+.month b{font-size:15px;font-weight:700}
+.month button{width:44px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--brand)}
+.month button[disabled]{opacity:.25}
+.month svg,.quick svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tap{cursor:pointer}
+.iconbtn{width:40px;height:40px}
+.iconbtn.main-act{background:var(--brand-soft);color:var(--brand)}
+.quick{display:flex;gap:8px;margin:14px 0}
+.quick button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 4px;border-radius:12px;background:var(--surface-2);color:var(--brand);font-size:12px;font-weight:700}
+.quick button.hot{background:var(--brand);color:var(--on-brand)}
+.big{font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sheet .who{font-size:14px;margin-top:2px;overflow-wrap:anywhere}
+.log{border-top:1px solid var(--line);margin-top:4px}
+.log .cap{font-size:13px;font-weight:700;color:var(--muted);padding:12px 0 4px}
+.log button.ln,.log div.ln{display:flex;width:100%;justify-content:space-between;gap:12px;text-align:left;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:center}
+.ln .l{min-width:0;overflow-wrap:anywhere}
+.ln .l small{display:block;color:var(--muted);font-size:12.5px}
+.ln .r{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px}
+.kv b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.kv.total{border-top:1px solid var(--line);margin-top:4px;padding-top:10px;font-size:16px;font-weight:800}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:2px 0 8px}
+.bar i{display:block;height:100%;background:var(--brand)}
+table.rep{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+table.rep th{color:var(--muted);font-weight:600;text-align:right;padding:6px 0 8px 8px}
+table.rep td{text-align:right;padding:9px 0 9px 8px;border-top:1px solid var(--line);font-weight:700}
+table.rep th:first-child,table.rep td:first-child{text-align:left;padding-left:0}
+.repwrap{overflow-x:auto}
+.set{padding:16px;margin-bottom:14px}
+.set h3{font-size:16px;margin-bottom:6px}
+.set p{font-size:13px;margin:0 0 12px;color:var(--muted)}
+.set .btn+.btn{margin-top:10px}
+.field .err{color:var(--danger)}
+.note{display:flex;gap:12px;align-items:center;padding:14px;margin-top:14px}
+.note .t{flex:1;font-size:14px;font-weight:600}
+.lock{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;background:var(--brand-strong);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;overflow:auto}
+.lock[hidden]{display:none}
+.lock h2{font-size:21px}
+.lock .msg{min-height:21px;font-size:14px;color:#ffd3da;text-align:center}
+.dots{display:flex;gap:16px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.7)}
+.dots i.on{background:#fff}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
+.pad button{height:72px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:26px;font-weight:700}
+.pad button:active{background:rgba(255,255,255,.28)}
+.pad button.txt{background:none;font-size:14px}
+.lock .forgot{font-size:14px;font-weight:600;padding:12px;color:#fff;text-decoration:underline}
+.toast{z-index:110!important;text-align:center;width:max-content}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.item .sub.red{color:var(--danger)}
+.btn.ghost.red{color:var(--danger)}
+.two>.field{flex:1;min-width:0}
+</style>
+
 <script>
 "use strict";
 
-/* ---------- storage ---------- */
-var KEY="biznes_uchet_v1";
-var state={ settings:{biz:"Мой бизнес",cur:"₽"}, clients:[], cars:[], workers:[], expenses:[] };
-
-function migrate(){ state.clients.forEach(function(c){ if(!Array.isArray(c.payments)) c.payments=[]; }); }
-function load(){
-  try{
-    var raw=localStorage.getItem(KEY);
-    if(raw){ var d=JSON.parse(raw);
-      state.settings=Object.assign({biz:"Мой бизнес",cur:"₽"},d.settings||{});
-      state.clients=d.clients||[]; state.cars=d.cars||[]; state.workers=d.workers||[]; state.expenses=d.expenses||[];
-    }
-    migrate();
-  }catch(e){}
-}
-function save(){ migrate(); try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){ toast("Не удалось сохранить на этом устройстве"); } }
+/* ---------- данные ---------- */
+var KEY="biznes_uchet_v1", PINKEY="biznes_pin_v1", BKEY="biznes_backup_at";
+var A=window.Android||null; // мост к Android, в браузере его нет
+var state=blank();
+function blank(){ return { settings:{biz:"Мой бизнес",cur:"₽"}, clients:[], cars:[], workers:[], expenses:[], incomes:[] }; }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function num(n){ return Number(n)||0; }
+function r2(n){ return Math.round(num(n)*100)/100; }
+function sum(a,f){ return r2(a.reduce(function(s,x){return s+num(f?f(x):x.amount);},0)); }
+function arr(x){ return Array.isArray(x)?x.filter(function(o){return o&&typeof o==="object";}):[]; }
+function byId(list,id){ return list.find(function(x){return x.id===id;}); }
 
-function loadSample(){
-  state.clients=[
-    {id:uid(),name:"Армен Петросян",phone:"077 12 34 56",debt:150000,paid:50000,payments:[{date:todayISO(),amount:50000}],due:"2027-01-05",note:"Аренда авто"},
-    {id:uid(),name:"ООО «Транс»",phone:"060 99 88 77",debt:80000,paid:80000,payments:[{date:todayISO(),amount:80000}],due:"2026-12-28",note:""},
-    {id:uid(),name:"Давид К.",phone:"",debt:45000,paid:0,payments:[],due:"2027-01-10",note:"Ремонт"}
-  ];
-  state.cars=[
-    {id:uid(),name:"Toyota Camry",plate:"77 AA 777",note:"В работе"},
-    {id:uid(),name:"Hyundai Accent",plate:"34 BC 120",note:""}
-  ];
-  state.workers=[
-    {id:uid(),name:"Ашот Григорян",position:"Водитель",phone:"093 11 22 33",salary:120000,hired:"2026-09-01",active:true,note:""},
-    {id:uid(),name:"Лиана М.",position:"Менеджер",phone:"",salary:150000,hired:"2026-11-10",active:true,note:""}
-  ];
-  state.expenses=[
-    {id:uid(),cat:"Аренда",amount:200000,date:todayISO(),note:"Офис"},
-    {id:uid(),cat:"Зарплата",amount:120000,date:todayISO(),note:"Зарплата — Ашот Григорян"},
-    {id:uid(),cat:"Штраф",amount:15000,date:todayISO(),note:"Превышение"}
-  ];
+/* Приводит данные любой прошлой версии к текущему виду */
+function normalize(d){
+  var s=blank();
+  s.settings=Object.assign(s.settings,d.settings||{}); s.settings.cur=cleanCur(s.settings.cur);
+  ["clients","cars","workers","expenses","incomes"].forEach(function(k){ s[k]=arr(d[k]); s[k].forEach(function(x){ if(!x.id) x.id=uid(); }); });
+  s.clients.forEach(function(c){
+    c.payments=arr(c.payments);
+    if(!Array.isArray(c.debts)){
+      // раньше хранились только общая сумма долга и общая оплата
+      c.debts=num(c.debt)>0?[{id:uid(),date:"",amount:num(c.debt),note:c.note||""}]:[];
+      var diff=r2(num(c.paid)-sum(c.payments));
+      if(diff>0) c.payments.unshift({id:uid(),date:"",amount:diff});
+      for(var i=c.payments.length-1;diff<0&&i>=0;i--){ var cut=Math.min(num(c.payments[i].amount),-diff); c.payments[i].amount=r2(num(c.payments[i].amount)-cut); diff=r2(diff+cut); }
+      c.payments=c.payments.filter(function(p){return num(p.amount)>0;});
+    }
+    c.debts=arr(c.debts);
+    c.debts.concat(c.payments).forEach(function(x){ if(!x.id) x.id=uid(); });
+    recount(c);
+  });
+  s.workers.forEach(function(w){
+    w.fines=arr(w.fines); w.fines.forEach(function(x){ if(!x.id) x.id=uid(); });
+    if(!Array.isArray(w.salaries)) w.salaries=[{from:"",amount:num(w.salary)}];
+  });
+  s.expenses.forEach(function(e){
+    if(e.cat==="Зарплата"&&!e.workerId){ var w=s.workers.find(function(w){return e.note==="Зарплата — "+w.name;}); if(w) e.workerId=w.id; }
+  });
+  return s;
 }
+function cleanCur(t){ return String(t==null?"":t).replace(/[<>&"']/g,"").slice(0,6); }
+function recount(c){ c.debt=sum(c.debts); c.paid=sum(c.payments); }
+function load(){
+  var raw=null;
+  try{ raw=localStorage.getItem(KEY); if(raw) state=normalize(JSON.parse(raw)); }
+  catch(e){ try{ if(raw) localStorage.setItem(KEY+"_broken",raw); }catch(x){} }
+}
+function save(){
+  state.clients.forEach(recount);
+  try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){ toast("Не удалось сохранить на этом устройстве"); return false; }
+  syncReminders(); return true;
+}
+function done(msg){ if(save()) toast(msg); render(true); }
 
-/* ---------- helpers ---------- */
-var CATS=["Аренда","Зарплата","Штраф","Прочее"];
+/* ---------- помощники ---------- */
+var CATS=["Аренда","Зарплата","Топливо","Ремонт","Штраф","Прочее"];
+var CATCOL={"Аренда":"brand","Зарплата":"green","Топливо":"amber","Ремонт":"amber","Штраф":"red","Прочее":"gray"};
 var CURRENCIES=[["₽","Рубль — ₽"],["֏","Драм — ֏"],["$","Доллар — $"],["€","Евро — €"],["₸","Тенге — ₸"],["₴","Гривна — ₴"],["сум","Сум"]];
+var CODES=[["374","Армения +374"],["7","Россия, Казахстан +7"],["995","Грузия +995"],["375","Беларусь +375"],["380","Украина +380"],["998","Узбекистан +998"],["996","Киргизия +996"],["992","Таджикистан +992"],["994","Азербайджан +994"],["373","Молдова +373"]];
 function cur(){ return state.settings.cur||""; }
-function fmt(n){ n=Number(n)||0; return new Intl.NumberFormat("ru-RU").format(n)+(cur()?" "+cur():""); }
+function fmt(n){ return new Intl.NumberFormat("ru-RU",{maximumFractionDigits:2}).format(r2(n))+(cur()?"\u00a0"+cur():""); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];}); }
-function remain(c){ return Math.max(0,(Number(c.debt)||0)-(Number(c.paid)||0)); }
-function todayISO(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function remain(c){ return Math.max(0,r2(num(c.debt)-num(c.paid))); }
+function iso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function todayISO(){ return iso(new Date()); }
 /* "150 000", "1.500.000", "12,5" -> число; пусто -> 0; не число -> null */
 function money(t){ t=String(t==null?"":t).replace(/[\s\u00a0\u202f']/g,""); if(!t) return 0;
   if(/^\d{1,3}([.,]\d{3})+$/.test(t)) t=t.replace(/[.,]/g,""); else t=t.replace(",",".");
-  return /^\d+(\.\d+)?$/.test(t)?Number(t):null; }
+  return /^\d+(\.\d+)?$/.test(t)?r2(t):null; }
 function parseD(s){ if(!s) return null; var d=new Date(s+"T00:00:00"); return isNaN(d)?null:d; }
 function dateRu(s){ var d=parseD(s); return d?d.toLocaleDateString("ru-RU",{day:"numeric",month:"short",year:"numeric"}):""; }
 function monthKey(s){ return (s||"").slice(0,7); }
 function curMonth(){ return monthKey(todayISO()); }
-function clientPaidMonth(c){ return (c.payments||[]).filter(function(p){return monthKey(p.date)===curMonth();}).reduce(function(s,p){return s+(Number(p.amount)||0);},0); }
-function workerPaidMonth(w){ return state.expenses.filter(function(e){return e.cat==="Зарплата" && (e.workerId?e.workerId===w.id:e.note==="Зарплата — "+w.name) && monthKey(e.date)===curMonth();}).reduce(function(s,e){return s+(Number(e.amount)||0);},0); }
-function carExpMonth(c){ return state.expenses.filter(function(e){return e.carId===c.id && monthKey(e.date)===curMonth();}).reduce(function(s,e){return s+(Number(e.amount)||0);},0); }
-function carName(id){ var c=state.cars.find(function(x){return x.id===id;}); return c?c.name+(c.plate?", "+c.plate:""):""; }
+function shift(m,n){ var p=m.split("-"); return monthKey(iso(new Date(+p[0],+p[1]-1+n,1))); }
+function monthRu(m){ var t=parseD(m+"-01").toLocaleDateString("ru-RU",{month:"long"}); return t.charAt(0).toUpperCase()+t.slice(1)+" "+m.slice(0,4); }
 function plural(n,one,few,many){ n=Math.abs(n)%100; var n1=n%10; if(n>10&&n<20)return many; if(n1>1&&n1<5)return few; if(n1===1)return one; return many; }
+function carName(id){ var c=id&&byId(state.cars,id); return c?c.name+(c.plate?", "+c.plate:""):""; }
 
-/* ---------- toast ---------- */
+/* ---------- расчёты по месяцам ---------- */
+var month=curMonth();
+function inMonth(m){ return function(x){ return monthKey(x.date)===m; }; }
+function receipts(m){ // весь приход: оплаты клиентов и прочий доход
+  var out=[];
+  state.clients.forEach(function(c){ c.payments.forEach(function(p){ out.push({id:p.id,clientId:c.id,date:p.date,amount:p.amount,carId:p.carId,title:c.name,note:p.note}); }); });
+  state.incomes.forEach(function(i){ out.push({id:i.id,date:i.date,amount:i.amount,carId:i.carId,title:i.title||"Доход",note:i.note}); });
+  return m?out.filter(inMonth(m)):out;
+}
+function spent(m){ return state.expenses.filter(inMonth(m)); }
+function newest(a,b){ return (b.date||"").localeCompare(a.date||""); }
+function lastMonth(){ var m=curMonth(); receipts().concat(state.expenses).forEach(function(x){ if(monthKey(x.date)>m) m=monthKey(x.date); }); return m; }
+function salaryFor(w,m){ // оклад, который действовал в этом месяце
+  if(w.hired&&monthKey(w.hired)>m) return 0;
+  if(!w.active&&!(w.firedDate&&monthKey(w.firedDate)>=m)) return 0;
+  var s=w.salaries[0]; w.salaries.forEach(function(x){ if(x.from<=m) s=x; }); return num(s&&s.amount);
+}
+function payouts(w,m){ return state.expenses.filter(function(e){ return e.cat==="Зарплата"&&e.workerId===w.id&&(e.forMonth||monthKey(e.date))===m; }); }
+function pay(w,m){ var o={salary:salaryFor(w,m),paid:sum(payouts(w,m)),fines:sum(w.fines.filter(inMonth(m)))}; o.left=r2(o.salary-o.paid-o.fines); return o; }
+
+/* ---------- уведомление внизу, окна ---------- */
 var toastT;
-function toast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(function(){t.hidden=true;},2200); }
-
-/* ---------- sheet ---------- */
-function openSheet(html,onMount){ var scrim=document.getElementById("scrim"),sheet=document.getElementById("sheet"); sheet.innerHTML=html; scrim.hidden=false; if(onMount) onMount(sheet); }
-function closeSheet(){ document.getElementById("scrim").hidden=true; document.getElementById("sheet").innerHTML=""; }
-document.getElementById("scrim").addEventListener("click",function(e){ if(e.target.id==="scrim") closeSheet(); });
-function confirmSheet(text,onYes,yesLabel){
-  openSheet('<h3>Подтвердите</h3><p class="muted" style="margin:0 0 16px">'+esc(text)+'</p>'+
-    '<div class="sheet-actions"><button class="btn ghost" data-x>Отмена</button><button class="btn danger" data-yes>'+esc(yesLabel||"Удалить")+'</button></div>',
-    function(s){ s.querySelector("[data-x]").onclick=closeSheet; s.querySelector("[data-yes]").onclick=function(){ closeSheet(); onYes(); }; });
+function toast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(function(){t.hidden=true;},2600); }
+var scrim=document.getElementById("scrim"), sheet=document.getElementById("sheet"), backTo=null;
+/* back: что открыть, если закрыть это окно */
+function openSheet(html,onMount,back){ sheet.innerHTML=html; sheet.scrollTop=0; scrim.hidden=false; document.body.style.overflow="hidden"; backTo=back||null; if(onMount) onMount(sheet); }
+function hideSheet(){ scrim.hidden=true; sheet.innerHTML=""; document.body.style.overflow=""; backTo=null; }
+function closeSheet(){ var b=backTo; hideSheet(); if(b) b(); }
+scrim.addEventListener("click",function(e){ if(e.target===scrim) hideSheet(); });
+function val(id){ var e=sheet.querySelector("#"+id); return e?e.value.trim():""; }
+function confirmSheet(text,onYes,yes,back){
+  openSheet('<h3>Подтвердите</h3><p class="muted" style="margin:0 0 16px">'+esc(text)+'</p><div class="sheet-actions"><button class="btn ghost" data-a="close">Отмена</button><button class="btn danger" data-yes>'+esc(yes||"Удалить")+'</button></div>',
+    function(s){ s.querySelector("[data-yes]").onclick=function(){ hideSheet(); onYes(); }; },back);
 }
 
-/* ---------- navigation ---------- */
+/* ---------- поля форм ---------- */
+function field(label,id,v,attr){ return '<div class="field"><label for="'+id+'">'+label+'</label><input id="'+id+'" value="'+esc(v==null?"":v)+'" '+(attr||"")+'></div>'; }
+function sumField(label,id,v){ return field(label,id,v,'inputmode="decimal" placeholder="0" autocomplete="off"'); }
+function dateField(label,id,v){ return field(label,id,v,'type="date"'); }
+function area(label,id,v,ph){ return '<div class="field"><label for="'+id+'">'+label+'</label><textarea id="'+id+'" placeholder="'+esc(ph||"")+'">'+esc(v||"")+'</textarea></div>'; }
+function select(label,id,opts,v){ return '<div class="field"><label for="'+id+'">'+label+'</label><select id="'+id+'">'+opts.map(function(o){return '<option value="'+esc(o[0])+'"'+(String(o[0])===String(v==null?"":v)?" selected":"")+'>'+esc(o[1])+'</option>';}).join("")+'</select></div>'; }
+function carField(v,label){ return state.cars.length?select(label||"Машина","f_car",[["","Не относится к машине"]].concat(state.cars.map(function(c){return [c.id,carName(c.id)];})),v):""; }
+function two(a,b){ return '<div class="row two">'+a+b+'</div>'; }
+function buttons(label,del){ return '<div class="sheet-actions"><button class="btn ghost" data-a="close">Отмена</button><button class="btn" data-save>'+(label||"Сохранить")+'</button></div>'+(del?'<button class="btn ghost block red" style="margin-top:10px" data-del>'+del+'</button>':''); }
+function onSave(s,f){ s.querySelector("[data-save]").onclick=f; }
+function onDel(s,f){ var d=s.querySelector("[data-del]"); if(d) d.onclick=f; }
+function amount(id){ var v=money(val(id||"f_amt")); if(!v){ toast("Введите сумму числом"); return 0; } return v; }
+
+/* ---------- значки ---------- */
+var IC={plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M4 20h4L18 10l-4-4L4 16z"/><path d="M14 6l4 4"/>',del:'<path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/>',
+ phone:'<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>',chat:'<path d="M4 20l1.3-4A8 8 0 1 1 8 18.8z"/>',minus:'<path d="M5 12h14"/>',
+ car:'<path d="M4 13l1.6-4.2A2 2 0 0 1 7.5 7.5h9a2 2 0 0 1 1.9 1.3L20 13"/><path d="M3 13h18v4H3z"/>',man:'<circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/>',
+ men:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><path d="M16 5.5a3 3 0 0 1 0 6"/><path d="M17 15c2.4.4 4 2.2 4 5"/>',
+ out:'<path d="M16 17l5-5-5-5"/><path d="M21 12H9"/><path d="M9 4H5v16h4"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',card:'<path d="M3 7.5h18v11H3z"/><path d="M3 10.5h18"/>',
+ gear:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',ok:'<path d="M5 13l4 4L19 7"/>',
+ left:'<path d="M15 18l-6-6 6-6"/>',right:'<path d="M9 18l6-6-6-6"/>'};
+function ic(n){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>'; }
+function act(a,id,extra){ return ' data-a="'+a+'"'+(id!=null?' data-id="'+esc(id)+'"':'')+(extra||''); }
+function iconBtn(a,id,icon,title,cls){ return '<button class="iconbtn '+(cls||"")+'"'+act(a,id)+' aria-label="'+title+'" title="'+title+'">'+ic(icon)+'</button>'; }
+function empty(icon,text){ return '<div class="card empty">'+ic(icon)+'<div>'+text+'</div></div>'; }
+function head(t,a,label,back){ return (back?'<button class="back"'+act("go","more")+'>'+ic("left")+'Ещё</button>':'')+'<div class="section-head"><h2>'+t+'</h2>'+(a?'<button class="btn"'+act(a)+'>'+ic("plus")+label+'</button>':'')+'</div>'; }
+function monthBar(){ return '<div class="month"><button'+act("month",-1)+' aria-label="Прошлый месяц">'+ic("left")+'</button><b>'+monthRu(month)+'</b><button'+act("month",1)+' aria-label="Следующий месяц"'+(month>=lastMonth()?' disabled':'')+'>'+ic("right")+'</button></div>'; }
+function line(a,title,small,right,cls){ return '<'+(a?'button':'div')+' class="ln"'+(a||"")+'><span class="l">'+title+(small?'<small>'+small+'</small>':'')+'</span><span class="r '+(cls||"")+'">'+right+'</span></'+(a?'button':'div')+'>'; }
+function kv(k,v,cls){ return '<div class="kv '+(cls||"")+'"><span>'+k+'</span><b>'+v+'</b></div>'; }
+function join(){ return Array.prototype.filter.call(arguments,Boolean).join(", "); }
+
+/* ---------- экраны ---------- */
 var view="home";
 function nav(v){ view=v; render(); }
-document.querySelectorAll("[data-nav]").forEach(function(b){ b.onclick=function(){ nav(b.getAttribute("data-nav")); }; });
-
-/* ---------- render ---------- */
-function setChrome(){
+function render(keep){
   document.getElementById("topTitle").textContent=state.settings.biz||"Мой бизнес";
-  var moreGroup=(view==="more"||view==="workers"||view==="settings");
-  document.querySelectorAll(".nav-btn").forEach(function(b){
-    var n=b.getAttribute("data-nav");
-    b.classList.toggle("active", n===view || (n==="more"&&moreGroup));
-  });
+  document.getElementById("topDate").textContent=new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"long"});
+  var inMore=["more","workers","settings","reports"].indexOf(view)>=0;
+  document.querySelectorAll(".nav-btn").forEach(function(b){ var n=b.getAttribute("data-id"); b.classList.toggle("active",n===view||(n==="more"&&inMore)); });
+  document.getElementById("app").innerHTML=(VIEWS[view]||VIEWS.home)();
+  var se=document.getElementById("clientSearch"); if(se) se.oninput=function(){ clientQuery=se.value; document.getElementById("clientList").innerHTML=clientList(); };
+  var cs=document.getElementById("s_cur"); if(cs) cs.onchange=function(){ document.getElementById("s_cur2").parentNode.hidden=cs.value!=="*"; };
+  if(!keep) window.scrollTo(0,0);
 }
-function render(){
-  setChrome();
-  var app=document.getElementById("app");
-  var v={home:viewHome,clients:viewClients,cars:viewCars,expenses:viewExpenses,more:viewMore,workers:viewWorkers,settings:viewSettings}[view]||viewHome;
-  app.innerHTML=v(); bind(); window.scrollTo(0,0);
-}
+var VIEWS={};
 
-/* ----- HOME ----- */
-function viewHome(){
-  var totalRemain=state.clients.reduce(function(s,c){return s+remain(c);},0);
-  var receivedMonth=state.clients.reduce(function(s,c){return s+clientPaidMonth(c);},0);
-  var monthExp=state.expenses.filter(function(e){return monthKey(e.date)===curMonth();}).reduce(function(s,e){return s+(Number(e.amount)||0);},0);
-  var balance=receivedMonth-monthExp;
-  var activeW=state.workers.filter(function(w){return w.active;}).length;
-  var today=todayISO();
-  var debtors=state.clients.filter(function(c){return remain(c)>0;}).sort(function(a,b){return (a.due||"9999").localeCompare(b.due||"9999");});
-
-  var empty=(state.clients.length+state.cars.length+state.workers.length+state.expenses.length)===0;
-  if(empty){
-    return '<div class="card empty" style="padding:44px 22px;box-shadow:var(--shadow)"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 9h16M9 13h7M9 16h5"/></svg>'+
+VIEWS.home=function(){
+  if(!(state.clients.length+state.cars.length+state.workers.length+state.expenses.length+state.incomes.length))
+    return '<div class="card empty" style="padding:44px 22px;box-shadow:var(--shadow)">'+ic("card")+
       '<div style="font-weight:800;color:var(--text);font-size:17px;margin-bottom:6px">Добро пожаловать</div>'+
-      '<div style="margin-bottom:18px">Здесь ведётся учёт долгов, расходов и зарплат. Начните с первого клиента — всё хранится на этом устройстве.</div>'+
-      '<button class="btn block" data-go="clients">Добавить клиента</button>'+
-      '<button class="btn ghost block" data-sample style="margin-top:10px">Загрузить пример для ознакомления</button></div>';
-  }
-
-  var remHtml=debtors.slice(0,6).map(function(c,i){
-    var overdue=c.due&&c.due<today;
-    var badge=c.due?(overdue?'<span class="chip red">Просрочено, '+esc(dateRu(c.due))+'</span>':'<span class="chip amber">Срок '+esc(dateRu(c.due))+'</span>'):'<span class="chip brand">Без срока</span>';
-    return '<div class="item" style="border-top:'+(i?'1px solid var(--line)':'none')+'"><div class="main"><div class="name">'+esc(c.name)+'</div><div class="sub">'+badge+'</div></div><div class="amt red">'+fmt(remain(c))+'</div></div>';
+      '<div style="margin-bottom:18px">Здесь ведётся учёт долгов, расходов и зарплат. Начните с первого клиента. Всё хранится на этом устройстве.</div>'+
+      '<button class="btn block"'+act("addClient")+'>Добавить клиента</button><button class="btn ghost block" style="margin-top:10px"'+act("sample")+'>Посмотреть на примере</button></div>';
+  var owed=sum(state.clients,remain), got=sum(receipts(month)), exp=sum(spent(month)), bal=r2(got-exp), today=todayISO();
+  var debtors=state.clients.filter(function(c){return remain(c)>0;}).sort(function(a,b){return (a.due||"9999").localeCompare(b.due||"9999");});
+  var rows=debtors.slice(0,6).map(function(c,i){
+    var chip=!c.due?'<span class="chip gray">Без срока</span>':c.due<today?'<span class="chip red">Просрочено, '+esc(dateRu(c.due))+'</span>':c.due===today?'<span class="chip amber">Сегодня</span>':'<span class="chip amber">Срок '+esc(dateRu(c.due))+'</span>';
+    return '<div class="item tap" role="button" tabindex="0"'+act("client",c.id)+' style="border-top:'+(i?'1px solid var(--line)':'none')+'"><div class="main"><div class="name">'+esc(c.name)+'</div><div class="sub">'+chip+'</div></div><div class="amt red">'+fmt(remain(c))+'</div></div>';
   }).join("");
+  var askBell=A&&state.settings.remind===undefined&&debtors.some(function(c){return c.due;});
+  var active=state.workers.filter(function(w){return w.active;}).length;
+  return '<section class="card ledger"><div class="primary"><div class="k">Вам должны сейчас</div><div class="v '+(owed>0?'red':'')+'">'+fmt(owed)+'</div></div></section>'+
+    '<div style="height:12px"></div>'+monthBar()+
+    '<section class="card set tap" role="button" tabindex="0" style="margin:0"'+act("go","reports")+'>'+kv("Получено",'<span class="green">'+fmt(got)+'</span>')+kv("Расходы",fmt(exp))+kv("Осталось",'<span class="'+(bal<0?'red':'green')+'">'+fmt(bal)+'</span>',"total")+'</section>'+
+    (askBell?'<div class="card note"><div class="t">Телефон может сам напоминать, кому пора платить</div><button class="btn"'+act("remindOn")+'>Включить</button></div>':'')+
+    '<div class="section-head" style="margin-top:20px"><h2>Кто должен</h2></div>'+
+    (debtors.length?'<div class="card">'+rows+'</div>'+(debtors.length>6?'<button class="btn ghost block" style="margin-top:12px"'+act("go","clients")+'>Показать всех, '+debtors.length+'</button>':''):empty("ok","Долгов нет, все рассчитались"))+
+    '<div class="counts"><span>'+state.clients.length+' '+plural(state.clients.length,"клиент","клиента","клиентов")+'</span><span>'+state.cars.length+' '+plural(state.cars.length,"машина","машины","машин")+'</span><span>'+active+' в штате</span></div>';
+};
 
-  return ''+
-  '<section class="card ledger">'+
-    '<div class="primary"><div class="k">Вам должны</div><div class="v '+(totalRemain>0?'red':'')+'">'+fmt(totalRemain)+'</div></div>'+
-    '<div class="cols">'+
-      '<div class="col"><div class="k">Получено за месяц</div><div class="v green">'+fmt(receivedMonth)+'</div></div>'+
-      '<div class="col"><div class="k">Расходы</div><div class="v">'+fmt(monthExp)+'</div></div>'+
-      '<div class="col"><div class="k">Баланс</div><div class="v '+(balance>=0?'green':'red')+'">'+fmt(balance)+'</div></div>'+
-    '</div>'+
-  '</section>'+
-  '<div class="counts"><span>'+state.clients.length+' '+plural(state.clients.length,"клиент","клиента","клиентов")+'</span><span>'+state.cars.length+' '+plural(state.cars.length,"машина","машины","машин")+'</span><span>'+activeW+' в штате</span></div>'+
-  '<div class="section-head" style="margin-top:20px"><h2>Напоминания</h2>'+(debtors.length?'<span class="muted" style="font-size:13px">кто должен</span>':'')+'</div>'+
-  (debtors.length
-     ? '<div class="card">'+remHtml+'</div>'+(debtors.length>6?'<button class="btn ghost block" data-go="clients" style="margin-top:12px">Показать всех должников, '+debtors.length+'</button>':'')
-     : '<div class="card empty"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg><div>Долгов нет — все рассчитались</div></div>');
-}
-
-/* ----- CLIENTS ----- */
+/* ----- клиенты ----- */
 var clientQuery="";
-function viewClients(){
-  var q=clientQuery.trim().toLowerCase();
-  var list=state.clients.filter(function(c){return !q||(c.name||"").toLowerCase().indexOf(q)>=0||(c.phone||"").toLowerCase().indexOf(q)>=0;});
-  var today=todayISO();
-  var items=list.map(function(c){
-    var r=remain(c),debt=Number(c.debt)||0,paid=Number(c.paid)||0;
-    var pct=debt>0?Math.min(100,Math.round(paid/debt*100)):100;
-    var pm=clientPaidMonth(c);
-    var right=r>0?'<div class="amt red">'+fmt(r)+'</div>':'<span class="chip green">Оплачено</span>';
-    var overdue=r>0&&c.due&&c.due<today;
-    var sub='<div class="sub">'+(c.phone?esc(c.phone)+' · ':'')+'оплачено '+fmt(paid)+' из '+fmt(debt)+'</div>'+
-      (c.due?'<div class="sub">'+(overdue?'<span class="red" style="font-weight:700">просрочено, ':'срок ')+esc(dateRu(c.due))+(overdue?'</span>':'')+'</div>':'')+
-      (pm>0?'<div class="sub green">в этом месяце +'+fmt(pm)+'</div>':'')+
-      (c.note?'<div class="sub">'+esc(c.note)+'</div>':'')+
-      '<div class="progress"><i style="width:'+pct+'%"></i></div>';
-    return '<div class="card item"><div class="main"><div class="name">'+esc(c.name)+'</div>'+sub+'</div>'+
-      '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">'+right+
-      '<div class="actions">'+(r>0?'<button class="iconbtn" data-pay="'+c.id+'" title="Оплата"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>':'')+
-      '<button class="iconbtn" data-edit-client="'+c.id+'"><svg viewBox="0 0 24 24"><path d="M4 20h4L18 10l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button>'+
-      '<button class="iconbtn" data-del-client="'+c.id+'"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button></div></div></div>';
-  }).join("");
-  return '<div class="section-head"><h2>Клиенты</h2><button class="btn" data-add-client><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Клиент</button></div>'+
-  '<input class="search" id="clientSearch" placeholder="Поиск по имени или телефону" value="'+esc(clientQuery)+'">'+
-  (list.length?'<div class="list">'+items+'</div>':'<div class="card empty"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg><div>'+(q?'Ничего не найдено':'Пока нет клиентов. Нажмите «Клиент».')+'</div></div>');
+VIEWS.clients=function(){ return head("Клиенты","addClient","Клиент")+'<input class="search" id="clientSearch" aria-label="Поиск" placeholder="Поиск по имени или телефону" value="'+esc(clientQuery)+'"><div id="clientList">'+clientList()+'</div>'; };
+function clientList(){
+  var q=clientQuery.trim().toLowerCase(), qd=q.replace(/\D/g,""), today=todayISO();
+  var list=state.clients.filter(function(c){ return !q||(c.name||"").toLowerCase().indexOf(q)>=0||(qd&&(c.phone||"").replace(/\D/g,"").indexOf(qd)>=0); });
+  if(!list.length) return empty("man",q?"Ничего не найдено":"Пока нет клиентов. Нажмите «Клиент».");
+  return '<div class="list">'+list.map(function(c){
+    var r=remain(c), late=r>0&&c.due&&c.due<today, pct=c.debt>0?Math.min(100,Math.round(c.paid/c.debt*100)):0;
+    return '<div class="card item tap" role="button" tabindex="0"'+act("client",c.id)+'><div class="main"><div class="name">'+esc(c.name)+'</div>'+
+      '<div class="sub">'+(c.debt>0?'оплачено '+fmt(c.paid)+' из '+fmt(c.debt):'долгов нет')+'</div>'+
+      (r>0&&c.due?'<div class="sub '+(late?'red':'')+'"'+(late?' style="font-weight:700"':'')+'>'+(late?'просрочено, ':'срок ')+esc(dateRu(c.due))+'</div>':'')+
+      (c.debt>0?'<div class="progress"><i style="width:'+pct+'%"></i></div>':'')+'</div>'+
+      '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">'+(r>0?'<div class="amt red">'+fmt(r)+'</div>'+iconBtn("payment",c.id,"plus","Добавить оплату","main-act"):c.debt>0?'<span class="chip green">Оплачено</span>':'')+'</div></div>';
+  }).join("")+'</div>';
 }
-function clientForm(c){ c=c||{};
-  return '<h3>'+(c.id?'Изменить клиента':'Новый клиент')+'</h3>'+
-  '<div class="field"><label>Имя</label><input id="f_name" value="'+esc(c.name||"")+'" placeholder="Напр. Армен Петросян"></div>'+
-  '<div class="field"><label>Телефон</label><input id="f_phone" inputmode="tel" value="'+esc(c.phone||"")+'" placeholder="077 12 34 56"></div>'+
-  '<div class="row"><div class="field" style="flex:1"><label>Сумма долга</label><input id="f_debt" inputmode="decimal" value="'+(c.debt!=null?c.debt:"")+'" placeholder="0"></div>'+
-  '<div class="field" style="flex:1"><label>Уже оплачено</label><input id="f_paid" inputmode="decimal" value="'+(c.paid!=null?c.paid:"")+'" placeholder="0"></div></div>'+
-  '<div class="field"><label>Срок оплаты</label><input id="f_due" type="date" value="'+esc(c.due||"")+'"></div>'+
-  '<div class="field"><label>Заметка</label><textarea id="f_note" placeholder="За что долг и т.д.">'+esc(c.note||"")+'</textarea></div>'+
-  ((c.payments&&c.payments.length)?'<div class="hist"><div class="h-cap">История оплат</div>'+c.payments.slice().reverse().map(function(p){return '<div class="h-row"><span class="muted">'+esc(dateRu(p.date))+'</span><span class="green" style="font-weight:700">+'+fmt(p.amount)+'</span></div>';}).join("")+'</div>':'')+
-  '<div class="sheet-actions" style="margin-top:14px"><button class="btn ghost" data-x>Отмена</button><button class="btn" data-save>Сохранить</button></div>';
+function clientSheet(id){ var c=byId(state.clients,id); if(!c) return;
+  var log=c.debts.map(function(d){return {k:"debt",x:d};}).concat(c.payments.map(function(p){return {k:"payment",x:p};}));
+  log=log.map(function(l,i){l.i=i;return l;}).sort(function(a,b){return newest(a.x,b.x)||b.i-a.i;});
+  openSheet('<h3 style="margin-bottom:2px">'+esc(c.name)+'</h3>'+(c.phone?'<div class="who muted">'+esc(c.phone)+'</div>':'')+(carName(c.carId)?'<div class="who muted">'+esc(carName(c.carId))+'</div>':'')+(c.note?'<div class="who">'+esc(c.note)+'</div>':'')+
+    '<div style="margin-top:14px" class="muted">Осталось заплатить</div><div class="big '+(remain(c)>0?'red':'green')+'">'+fmt(remain(c))+'</div>'+
+    (remain(c)>0&&c.due?'<div class="who '+(c.due<todayISO()?'red':'muted')+'">'+(c.due<todayISO()?'Просрочено, срок был ':'Срок ')+esc(dateRu(c.due))+'</div>':'')+
+    '<div class="quick"><button class="hot"'+act("payment",id)+'>'+ic("ok")+'Оплата</button><button'+act("debt",id)+'>'+ic("plus")+'Долг</button>'+(c.phone?'<button'+act("dial",id)+'>'+ic("phone")+'Звонок</button><button'+act("whatsapp",id)+'>'+ic("chat")+'WhatsApp</button>':'')+'</div>'+
+    '<div class="log">'+(log.length?'<div class="cap">История. Нажмите на запись, чтобы исправить</div>'+log.map(function(l){ var x=l.x,d=l.k==="debt";
+      return line(act("entry",x.id,' data-c="'+esc(id)+'" data-k="'+l.k+'"'),d?'Долг':'Оплата',esc(join(x.date?dateRu(x.date):"раньше, без даты",x.note,carName(x.carId))),(d?'':'−')+fmt(x.amount),d?'red':'green'); }).join(""):'<div class="cap">Записей пока нет</div>')+'</div>'+
+    '<div class="sheet-actions" style="margin-top:16px"><button class="btn ghost"'+act("editClient",id)+'>Изменить</button><button class="btn ghost red"'+act("delClient",id)+'>Удалить</button></div><button class="btn ghost block" style="margin-top:10px" data-a="close">Закрыть</button>');
 }
-function openClient(c){ openSheet(clientForm(c),function(s){
-  s.querySelector("[data-x]").onclick=closeSheet;
-  s.querySelector("[data-save]").onclick=function(){
-    var name=s.querySelector("#f_name").value.trim(); if(!name){toast("Введите имя");return;}
-    var debt=money(s.querySelector("#f_debt").value),paid=money(s.querySelector("#f_paid").value);
-    if(debt===null||paid===null){toast("Сумма должна быть числом");return;}
-    if(paid>debt){toast("Оплачено больше, чем сумма долга");return;}
-    var obj={id:(c&&c.id)||uid(),name:name,phone:s.querySelector("#f_phone").value.trim(),debt:debt,paid:paid,due:s.querySelector("#f_due").value,note:s.querySelector("#f_note").value.trim(),payments:(c&&c.payments)||[]};
-    if(c&&c.id){var i=state.clients.findIndex(function(x){return x.id===c.id;});state.clients[i]=obj;} else state.clients.unshift(obj);
-    save();closeSheet();render();toast("Сохранено");
-  };
-}); }
-function openPayment(c){ openSheet(
-  '<h3>Оплата · '+esc(c.name)+'</h3><p class="muted" style="margin:-6px 0 14px">Остаток: <b class="red">'+fmt(remain(c))+'</b></p>'+
-  '<div class="field"><label>Сумма оплаты</label><input id="f_pay" inputmode="decimal" placeholder="0" autofocus></div>'+
-  '<div class="field"><label>Дата</label><input id="f_pdate" type="date" value="'+todayISO()+'"></div>'+
-  '<div class="sheet-actions"><button class="btn ghost" data-x>Отмена</button><button class="btn" data-ok>Добавить оплату</button></div>',
-  function(s){ s.querySelector("[data-x]").onclick=closeSheet; s.querySelector("[data-ok]").onclick=function(){ var v=money(s.querySelector("#f_pay").value); if(!v){toast("Введите сумму числом");return;} if(v>remain(c)){toast("Больше остатка: "+fmt(remain(c)));return;} if(!Array.isArray(c.payments))c.payments=[]; c.payments.push({date:s.querySelector("#f_pdate").value||todayISO(),amount:v}); c.paid=(Number(c.paid)||0)+v; save();closeSheet();render();toast("Оплата добавлена"); }; }); }
+function clientForm(c){ var n=!c; c=c||{};
+  openSheet('<h3>'+(n?'Новый клиент':'Изменить клиента')+'</h3>'+field("Имя","f_name",c.name,'placeholder="Напр. Армен Петросян"')+field("Телефон","f_phone",c.phone,'inputmode="tel" placeholder="077 12 34 56"')+
+    (n?two(sumField("Сколько должен","f_debt"),sumField("Уже оплатил","f_paid")):'')+dateField("Срок оплаты","f_due",c.due)+carField(c.carId,"Какую машину взял")+area("Заметка","f_note",c.note,"Любые детали")+buttons(),
+    function(s){ onSave(s,function(){
+      var name=val("f_name"); if(!name){ toast("Введите имя"); return; }
+      var o=n?{id:uid(),debts:[],payments:[]}:c;
+      if(n){ var d=money(val("f_debt")),p=money(val("f_paid"));
+        if(d===null||p===null){ toast("Сумма должна быть числом"); return; }
+        if(p>d){ toast("Оплачено больше, чем сумма долга"); return; }
+        if(d) o.debts.push({id:uid(),date:todayISO(),amount:d,note:""});
+        if(p) o.payments.push({id:uid(),date:"",amount:p}); }
+      o.name=name; o.phone=val("f_phone"); o.due=val("f_due"); o.note=val("f_note"); if(s.querySelector("#f_car")) o.carId=val("f_car");
+      if(n) state.clients.unshift(o); hideSheet(); if(n&&view==="home") view="clients"; done("Сохранено"); if(!n) clientSheet(o.id);
+    }); },n?null:function(){clientSheet(c.id);});
+}
+/* долг или оплата: новая запись либо исправление старой */
+function entryForm(cid,kind,x){ var c=byId(state.clients,cid), d=kind==="debt", n=!x; if(!c) return; x=x||{};
+  var limit=r2(num(c.debt)-num(c.paid)+num(x.amount));
+  if(n&&!d&&!(limit>0)){ toast("Долга нет"); return; }
+  openSheet('<h3>'+(d?(n?'Новый долг':'Исправить долг'):(n?'Оплата':'Исправить оплату'))+'</h3><p class="muted" style="margin:-8px 0 14px">'+esc(c.name)+', сейчас должен '+fmt(remain(c))+'</p>'+
+    sumField("Сумма","f_amt",x.amount)+dateField("Дата","f_date",n?todayISO():x.date)+(d&&n?dateField("Срок оплаты","f_due",remain(c)>0?c.due:""):"")+(d?"":carField(n?c.carId:x.carId,"За какую машину"))+field("Заметка","f_note",x.note,'placeholder="'+(d?"За что долг":"Необязательно")+'"')+buttons(null,n?"":"Удалить запись"),
+    function(s){
+      onSave(s,function(){ var v=amount(); if(!v) return;
+        if(!d&&v>limit){ toast("Больше остатка: "+fmt(limit)); return; }
+        if(d&&r2(num(c.debt)-num(x.amount)+v)<num(c.paid)){ toast("Долг меньше, чем уже оплачено"); return; }
+        var o=n?{id:uid()}:x; o.amount=v; o.date=val("f_date")||(n?todayISO():""); o.note=val("f_note"); if(s.querySelector("#f_car")) o.carId=val("f_car");
+        if(n) (d?c.debts:c.payments).push(o); if(d&&n) c.due=val("f_due");
+        hideSheet(); done(n?(d?"Долг добавлен":"Оплата добавлена"):"Исправлено"); clientSheet(cid); });
+      onDel(s,function(){
+        if(d&&r2(num(c.debt)-num(x.amount))<num(c.paid)){ toast("Сначала удалите оплату по этому долгу"); return; }
+        confirmSheet("Удалить запись на "+fmt(x.amount)+"?",function(){ var k=d?"debts":"payments"; c[k]=c[k].filter(function(y){return y!==x;}); done("Удалено"); clientSheet(cid); },"Удалить",function(){entryForm(cid,kind,x);}); });
+    },function(){clientSheet(cid);});
+}
 
-/* ----- CARS ----- */
-function viewCars(){
-  var items=state.cars.map(function(c){
-    return '<div class="card item"><div class="tile"><svg viewBox="0 0 24 24"><path d="M4 13l1.6-4.2A2 2 0 0 1 7.5 7.5h9a2 2 0 0 1 1.9 1.3L20 13"/><path d="M3 13h18v4H3z"/></svg></div>'+
-      '<div class="main"><div class="name">'+esc(c.name)+'</div><div class="sub">'+(c.plate?esc(c.plate):'без номера')+(c.note?' · '+esc(c.note):'')+'</div><div class="sub">расходы за месяц: <b>'+fmt(carExpMonth(c))+'</b></div></div>'+
-      '<div class="actions"><button class="iconbtn" data-edit-car="'+c.id+'"><svg viewBox="0 0 24 24"><path d="M4 20h4L18 10l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button>'+
-      '<button class="iconbtn" data-del-car="'+c.id+'"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button></div></div>';
-  }).join("");
-  return '<div class="section-head"><h2>Машины</h2><button class="btn" data-add-car><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Машина</button></div>'+
-    (state.cars.length?'<div class="list">'+items+'</div>':'<div class="card empty"><svg viewBox="0 0 24 24"><path d="M4 13l1.6-4.2A2 2 0 0 1 7.5 7.5h9a2 2 0 0 1 1.9 1.3L20 13"/><path d="M3 13h18v4H3z"/></svg><div>Пока нет машин. Нажмите «Машина».</div></div>');
+/* ----- звонок и WhatsApp ----- */
+function intl(phone){ // номер в международном виде или "" если неизвестен код страны
+  var t=String(phone).trim(), d=t.replace(/\D/g,""), cc=state.settings.cc||"";
+  if(t.charAt(0)==="+") return d; if(d.slice(0,2)==="00") return d.slice(2);
+  if(!cc) return "";
+  if(cc==="7"&&d.length===11&&/^[78]/.test(d)) return "7"+d.slice(1);
+  if(d.indexOf(cc)===0&&d.length>=cc.length+8) return d;
+  return cc+d.replace(/^0+/,"");
 }
-function carForm(c){ c=c||{};
-  return '<h3>'+(c.id?'Изменить машину':'Новая машина')+'</h3>'+
-  '<div class="field"><label>Название или модель</label><input id="f_name" value="'+esc(c.name||"")+'" placeholder="Toyota Camry"></div>'+
-  '<div class="field"><label>Гос. номер</label><input id="f_plate" value="'+esc(c.plate||"")+'" placeholder="77 AA 777"></div>'+
-  '<div class="field"><label>Заметка</label><textarea id="f_note" placeholder="Статус, кому выдана и т.д.">'+esc(c.note||"")+'</textarea></div>'+
-  '<div class="sheet-actions"><button class="btn ghost" data-x>Отмена</button><button class="btn" data-save>Сохранить</button></div>';
+function openUrl(u){ if(A) A.openUrl(u); else window.open(u,"_blank","noopener"); }
+function dial(c){ var u="tel:"+c.phone.replace(/[^\d+]/g,""); if(A) A.openUrl(u); else location.href=u; }
+function whatsapp(c){ var n=intl(c.phone);
+  if(!n){ openSheet('<h3>Код страны</h3><p class="muted" style="margin:-6px 0 14px">Нужен один раз, чтобы открыть WhatsApp по номеру '+esc(c.phone)+'.</p>'+select("Страна","f_cc",CODES,"374")+buttons("Открыть WhatsApp"),function(s){ onSave(s,function(){ state.settings.cc=val("f_cc"); save(); hideSheet(); whatsapp(c); }); },function(){clientSheet(c.id);}); return; }
+  var r=remain(c), t="Здравствуйте, "+c.name+"!"+(r>0?" Напоминаю об оплате. Остаток: "+fmt(r).replace(/\u00a0/g," ")+(c.due?", срок: "+dateRu(c.due):"")+".":"");
+  openUrl("https://wa.me/"+n+"?text="+encodeURIComponent(t));
 }
-function openCar(c){ openSheet(carForm(c),function(s){
-  s.querySelector("[data-x]").onclick=closeSheet;
-  s.querySelector("[data-save]").onclick=function(){ var name=s.querySelector("#f_name").value.trim(); if(!name){toast("Введите название");return;}
-    var obj={id:(c&&c.id)||uid(),name:name,plate:s.querySelector("#f_plate").value.trim(),note:s.querySelector("#f_note").value.trim()};
-    if(c&&c.id){var i=state.cars.findIndex(function(x){return x.id===c.id;});state.cars[i]=obj;} else state.cars.unshift(obj);
-    save();closeSheet();render();toast("Сохранено"); };
-}); }
 
-/* ----- WORKERS ----- */
+/* ----- машины ----- */
+function carStat(c,m){ var i=receipts(m).filter(function(x){return x.carId===c.id;}), e=spent(m).filter(function(x){return x.carId===c.id;}); return {inc:i,exp:e,got:sum(i),out:sum(e),net:r2(sum(i)-sum(e))}; }
+VIEWS.cars=function(){ return head("Машины","addCar","Машина")+(state.cars.length?monthBar()+'<div class="list">'+state.cars.map(function(c){ var s=carStat(c,month);
+  return '<div class="card item tap" role="button" tabindex="0"'+act("car",c.id)+'><div class="tile">'+ic("car")+'</div><div class="main"><div class="name">'+esc(c.name)+'</div><div class="sub">'+esc(join(c.plate||"без номера",c.note))+'</div><div class="sub">доход '+fmt(s.got)+'</div><div class="sub">расход '+fmt(s.out)+'</div></div><div class="amt '+(s.net<0?'red':s.net>0?'green':'')+'">'+fmt(s.net)+'</div></div>'; }).join("")+'</div>':empty("car","Пока нет машин. Нажмите «Машина».")); };
+function carSheet(id){ var c=byId(state.cars,id); if(!c) return; var s=carStat(c,month);
+  var log=s.inc.map(function(x){return {inc:1,x:x};}).concat(s.exp.map(function(x){return {x:x};})).sort(function(a,b){return newest(a.x,b.x);});
+  openSheet('<h3 style="margin-bottom:2px">'+esc(c.name)+'</h3><div class="who muted">'+esc(join(c.plate||"без номера",c.note))+'</div>'+
+    '<div style="margin-top:14px" class="muted">Итог, '+monthRu(month).toLowerCase()+'</div><div class="big '+(s.net<0?'red':'green')+'">'+fmt(s.net)+'</div>'+kv("Доход",fmt(s.got))+kv("Расход",fmt(s.out))+
+    '<div class="quick"><button class="hot"'+act("carIncome",id)+'>'+ic("plus")+'Доход</button><button'+act("carExpense",id)+'>'+ic("minus")+'Расход</button></div>'+
+    '<div class="log">'+(log.length?log.map(function(l){ var x=l.x; return line(l.inc?receiptAct(x):act("editExp",x.id),esc(l.inc?x.title:x.cat),esc(join(dateRu(x.date),x.note)),(l.inc?'+':'−')+fmt(x.amount),l.inc?'green':''); }).join(""):'<div class="cap">За этот месяц записей нет</div>')+'</div>'+
+    '<div class="sheet-actions" style="margin-top:16px"><button class="btn ghost"'+act("editCar",id)+'>Изменить</button><button class="btn ghost red"'+act("delCar",id)+'>Удалить</button></div><button class="btn ghost block" style="margin-top:10px" data-a="close">Закрыть</button>');
+}
+function receiptAct(x){ return x.clientId?act("entry",x.id,' data-c="'+esc(x.clientId)+'" data-k="payment"'):act("editIncome",x.id); }
+function carForm(c){ var n=!c; c=c||{};
+  openSheet('<h3>'+(n?'Новая машина':'Изменить машину')+'</h3>'+field("Название или модель","f_name",c.name,'placeholder="Toyota Camry"')+field("Гос. номер","f_plate",c.plate,'placeholder="77 AA 777"')+area("Заметка","f_note",c.note,"Кому выдана, в каком состоянии")+buttons(),function(s){ onSave(s,function(){
+    var name=val("f_name"); if(!name){ toast("Введите название"); return; }
+    var o=n?{id:uid()}:c; o.name=name; o.plate=val("f_plate"); o.note=val("f_note"); if(n) state.cars.unshift(o); hideSheet(); done("Сохранено"); });
+  },n?null:function(){carSheet(c.id);}); }
+function incomeForm(x,car){ var n=!x; x=x||{carId:car};
+  openSheet('<h3>'+(n?'Доход':'Исправить доход')+'</h3>'+sumField("Сумма","f_amt",x.amount)+dateField("Дата","f_date",n?defDate():x.date)+carField(x.carId)+field("Заметка","f_note",x.note,'placeholder="Напр. аренда за день"')+buttons(null,n?"":"Удалить запись"),function(s){
+    onSave(s,function(){ var v=amount(); if(!v) return; var o=n?{id:uid()}:x; o.amount=v; o.date=val("f_date")||todayISO(); o.note=val("f_note"); if(s.querySelector("#f_car")) o.carId=val("f_car"); if(n) state.incomes.unshift(o); hideSheet(); done("Сохранено"); if(car) carSheet(car); });
+    onDel(s,function(){ confirmSheet("Удалить доход "+fmt(x.amount)+"?",function(){ state.incomes=state.incomes.filter(function(y){return y!==x;}); done("Удалено"); }); });
+  },car?function(){carSheet(car);}:null); }
+/* если смотрим прошлый месяц, новая запись предлагается в нём */
+function defDate(){ return month===curMonth()?todayISO():month+"-01"; }
+
+/* ----- работники ----- */
 var workerFilter="active";
-function viewWorkers(){
-  var all=state.workers.slice();
-  var list= workerFilter==="active"? all.filter(function(w){return w.active;}) : workerFilter==="fired"? all.filter(function(w){return !w.active;}) : all;
-  var items=list.map(function(w){
-    var statusChip=w.active?'<span class="chip green">Работает</span>':'<span class="chip gray">Уволен</span>';
-    var pm=workerPaidMonth(w);
-    return '<div class="card item worker"'+(w.active?'':' style="opacity:.72"')+'><div class="tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg></div>'+
-      '<div class="main"><div class="name">'+esc(w.name)+'</div>'+
-      '<div class="sub">'+(w.position?esc(w.position):'сотрудник')+(w.salary?' · оклад '+fmt(w.salary):'')+'</div>'+
-      '<div class="sub">'+statusChip+(w.hired?' <span class="muted">с '+esc(dateRu(w.hired))+'</span>':'')+'</div>'+
-      '<div class="sub '+(pm>0?'green':'muted')+'">выдано в этом месяце: '+fmt(pm)+'</div>'+
-      (w.phone?'<div class="sub">'+esc(w.phone)+'</div>':'')+'</div>'+
-      '<div class="actions">'+
-        (w.active?'<button class="iconbtn" data-pay-worker="'+w.id+'" title="Выдать зарплату"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>':'')+
-        '<button class="iconbtn" data-edit-worker="'+w.id+'"><svg viewBox="0 0 24 24"><path d="M4 20h4L18 10l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button>'+
-        '<button class="iconbtn" data-toggle-worker="'+w.id+'" title="'+(w.active?'Уволить':'Вернуть')+'">'+(w.active?'<svg viewBox="0 0 24 24"><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/><path d="M9 4H5v16h4"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5"/><path d="M3 12h12"/><path d="M15 4h4v16h-4"/></svg>')+'</button>'+
-        '<button class="iconbtn" data-del-worker="'+w.id+'"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button>'+
-      '</div></div>';
-  }).join("");
-  var chips=[["active","Работают"],["fired","Уволенные"],["all","Все"]].map(function(f){return '<button class="filter'+(f[0]===workerFilter?' active':'')+'" data-wfilter="'+f[0]+'">'+f[1]+'</button>';}).join("");
-  return '<a class="back" data-go="more"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Ещё</a>'+
-    '<div class="section-head"><h2>Работники</h2><button class="btn" data-add-worker><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Принять</button></div>'+
-    '<div class="filters">'+chips+'</div>'+
-    (list.length?'<div class="list">'+items+'</div>':'<div class="card empty"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg><div>'+(workerFilter==="fired"?"Нет уволенных.":"Нет работников. Нажмите «Принять».")+'</div></div>');
+VIEWS.workers=function(){
+  var list=state.workers.filter(function(w){ return workerFilter==="active"?w.active:!w.active; });
+  return head("Работники","addWorker","Принять",true)+monthBar()+'<div class="filters">'+[["active","Работают"],["fired","Уволенные"]].map(function(f){return '<button class="filter'+(f[0]===workerFilter?' active':'')+'"'+act("workerFilter",f[0])+'>'+f[1]+'</button>';}).join("")+'</div>'+
+  (list.length?'<div class="list">'+list.map(function(w){ var p=pay(w,month);
+    return '<div class="card item tap" role="button" tabindex="0"'+act("worker",w.id)+'><div class="tile">'+ic("man")+'</div><div class="main"><div class="name">'+esc(w.name)+'</div><div class="sub">'+esc(w.position||"сотрудник")+'</div><div class="sub">выдано '+fmt(p.paid)+(p.salary?' из '+fmt(p.salary):'')+'</div>'+(p.fines?'<div class="sub red">штрафы '+fmt(p.fines)+'</div>':'')+'</div>'+
+      '<div style="text-align:right">'+(p.salary?(p.left>0?'<div class="amt">'+fmt(p.left)+'</div><div class="sub muted" style="font-size:13px">осталось</div>':p.left<0?'<div class="amt red">'+fmt(-p.left)+'</div><div class="sub red" style="font-size:13px">лишнее</div>':'<span class="chip green">Выдано всё</span>'):w.active?'':'<span class="chip gray">Уволен</span>')+'</div></div>'; }).join("")+'</div>'
+  :empty("man",workerFilter==="fired"?"Нет уволенных.":"Нет работников. Нажмите «Принять»."));
+};
+function workerSheet(id){ var w=byId(state.workers,id); if(!w) return; var p=pay(w,month);
+  var log=payouts(w,month).map(function(x){return {x:x};}).concat(w.fines.filter(inMonth(month)).map(function(x){return {f:1,x:x};})).sort(function(a,b){return newest(a.x,b.x);});
+  openSheet('<h3 style="margin-bottom:2px">'+esc(w.name)+'</h3><div class="who muted">'+esc(join(w.position||"сотрудник",w.phone))+'</div><div class="who muted">'+(w.active?(w.hired?'Работает с '+esc(dateRu(w.hired)):'Работает'):'Уволен'+(w.firedDate?' '+esc(dateRu(w.firedDate)):''))+'</div>'+(w.note?'<div class="who">'+esc(w.note)+'</div>':'')+
+    '<div class="cap" style="margin-top:14px;font-weight:700">'+monthRu(month)+'</div>'+kv("Оклад",fmt(p.salary))+kv("Уже выдано",'−'+fmt(p.paid))+kv("Штрафы",'−'+fmt(p.fines))+kv(p.left<0?"Выдано лишнее":"Осталось выдать",fmt(Math.abs(p.left)),"total")+
+    '<div class="quick"><button class="hot"'+act("payWorker",id)+'>'+ic("ok")+'Выдать</button><button'+act("fine",id)+'>'+ic("minus")+'Штраф</button>'+(w.phone?'<button'+act("dialWorker",id)+'>'+ic("phone")+'Звонок</button>':'')+'</div>'+
+    '<div class="log">'+(log.length?log.map(function(l){var x=l.x; return line(l.f?act("editFine",x.id,' data-c="'+esc(id)+'"'):act("editExp",x.id),l.f?'Штраф':(x.advance?'Аванс':'Зарплата'),esc(join(dateRu(x.date),l.f?x.note:"")),fmt(x.amount),l.f?'red':'');}).join(""):'<div class="cap">За этот месяц записей нет</div>')+'</div>'+
+    '<div class="sheet-actions" style="margin-top:16px"><button class="btn ghost"'+act("editWorker",id)+'>Изменить</button><button class="btn ghost"'+act("toggleWorker",id)+'>'+(w.active?'Уволить':'Вернуть')+'</button></div>'+(w.active?'':'<button class="btn ghost block red" style="margin-top:10px"'+act("delWorker",id)+'>Удалить насовсем</button>')+'<button class="btn ghost block" style="margin-top:10px" data-a="close">Закрыть</button>');
 }
-function workerForm(w){ w=w||{};
-  return '<h3>'+(w.id?'Изменить работника':'Принять на работу')+'</h3>'+
-  '<div class="field"><label>Имя</label><input id="f_name" value="'+esc(w.name||"")+'" placeholder="Напр. Ашот Григорян"></div>'+
-  '<div class="field"><label>Должность</label><input id="f_pos" value="'+esc(w.position||"")+'" placeholder="Водитель"></div>'+
-  '<div class="row"><div class="field" style="flex:1"><label>Оклад в месяц</label><input id="f_salary" inputmode="decimal" value="'+(w.salary!=null?w.salary:"")+'" placeholder="0"></div>'+
-  '<div class="field" style="flex:1"><label>Дата приёма</label><input id="f_hired" type="date" value="'+esc(w.hired||todayISO())+'"></div></div>'+
-  '<div class="field"><label>Телефон</label><input id="f_phone" inputmode="tel" value="'+esc(w.phone||"")+'" placeholder="093 11 22 33"></div>'+
-  '<div class="field"><label>Заметка</label><textarea id="f_note" placeholder="Любые детали">'+esc(w.note||"")+'</textarea></div>'+
-  '<div class="sheet-actions"><button class="btn ghost" data-x>Отмена</button><button class="btn" data-save>Сохранить</button></div>';
-}
-function openWorker(w){ openSheet(workerForm(w),function(s){
-  s.querySelector("[data-x]").onclick=closeSheet;
-  s.querySelector("[data-save]").onclick=function(){ var name=s.querySelector("#f_name").value.trim(); if(!name){toast("Введите имя");return;}
-    var sal=money(s.querySelector("#f_salary").value); if(sal===null){toast("Оклад должен быть числом");return;}
-    var obj={id:(w&&w.id)||uid(),name:name,position:s.querySelector("#f_pos").value.trim(),salary:sal,hired:s.querySelector("#f_hired").value,phone:s.querySelector("#f_phone").value.trim(),note:s.querySelector("#f_note").value.trim(),active:(w&&w.id)?w.active:true};
-    if(w&&w.id){var i=state.workers.findIndex(function(x){return x.id===w.id;});state.workers[i]=obj;} else state.workers.unshift(obj);
-    save();closeSheet();render();toast("Сохранено"); };
-}); }
-function openSalary(w){ openSheet(
-  '<h3>Зарплата · '+esc(w.name)+'</h3><p class="muted" style="margin:-6px 0 14px">Запишется в расходы, категория «Зарплата».</p>'+
-  '<div class="field"><label>Сумма</label><input id="f_amt" inputmode="decimal" value="'+(w.salary||"")+'" placeholder="0"></div>'+
-  '<div class="field"><label>Дата</label><input id="f_date" type="date" value="'+todayISO()+'"></div>'+
-  '<div class="sheet-actions"><button class="btn ghost" data-x>Отмена</button><button class="btn" data-ok>Выдать</button></div>',
-  function(s){ s.querySelector("[data-x]").onclick=closeSheet; s.querySelector("[data-ok]").onclick=function(){ var v=money(s.querySelector("#f_amt").value); if(!v){toast("Введите сумму числом");return;} state.expenses.unshift({id:uid(),cat:"Зарплата",amount:v,date:s.querySelector("#f_date").value||todayISO(),note:"Зарплата — "+w.name,workerId:w.id}); save();closeSheet();render();toast("Зарплата записана в расходы"); }; }); }
+function workerForm(w){ var n=!w; w=w||{};
+  openSheet('<h3>'+(n?'Принять на работу':'Изменить работника')+'</h3>'+field("Имя","f_name",w.name,'placeholder="Напр. Ашот Григорян"')+field("Должность","f_pos",w.position,'placeholder="Водитель"')+two(sumField("Оклад в месяц","f_salary",w.salary),dateField("Дата приёма","f_hired",n?todayISO():w.hired))+field("Телефон","f_phone",w.phone,'inputmode="tel" placeholder="093 11 22 33"')+area("Заметка","f_note",w.note,"Любые детали")+buttons(),function(s){ onSave(s,function(){
+    var name=val("f_name"), sal=money(val("f_salary")); if(!name){ toast("Введите имя"); return; } if(sal===null){ toast("Оклад должен быть числом"); return; }
+    var o=n?{id:uid(),active:true,fines:[],salaries:[{from:"",amount:sal}]}:w;
+    if(!n&&num(w.salary)!==sal){ var m=curMonth(), l=o.salaries[o.salaries.length-1]; if(l&&l.from===m) l.amount=sal; else o.salaries.push({from:m,amount:sal}); } // прошлые месяцы не меняются
+    o.name=name; o.position=val("f_pos"); o.salary=sal; o.hired=val("f_hired"); o.phone=val("f_phone"); o.note=val("f_note"); if(n) state.workers.unshift(o); hideSheet(); done("Сохранено"); if(!n) workerSheet(o.id); });
+  },n?null:function(){workerSheet(w.id);}); }
+function payForm(id){ var w=byId(state.workers,id), left=Math.max(0,pay(w,month).left), ms=[]; for(var i=1;i>-4;i--) ms.push(shift(curMonth(),i)); if(ms.indexOf(month)<0) ms.push(month);
+  openSheet('<h3>Выдать деньги</h3><p class="muted" style="margin:-8px 0 14px">'+esc(w.name)+'. Запишется в расходы.</p>'+select("Что выдаём","f_kind",[["","Зарплата"],["1","Аванс"]],"")+sumField("Сумма","f_amt",left||"")+two(dateField("Дата","f_date",todayISO()),select("За какой месяц","f_m",ms.map(function(m){return [m,monthRu(m)];}),month))+buttons("Выдать"),function(s){
+    var amt=s.querySelector("#f_amt"), touched=false; amt.oninput=function(){touched=true;};
+    function refill(){ if(!touched) amt.value=val("f_kind")?"":(Math.max(0,pay(w,val("f_m")).left)||""); } s.querySelector("#f_kind").onchange=refill; s.querySelector("#f_m").onchange=refill;
+    onSave(s,function(){ var v=amount(); if(!v) return; var adv=!!val("f_kind"); var e={id:uid(),cat:"Зарплата",amount:v,date:val("f_date")||todayISO(),forMonth:val("f_m"),workerId:id,note:(adv?"Аванс — ":"Зарплата — ")+w.name}; if(adv) e.advance=true; state.expenses.unshift(e); hideSheet(); done("Записано в расходы"); workerSheet(id); });
+  },function(){workerSheet(id);}); }
+function fineForm(id,x){ var w=byId(state.workers,id), n=!x; if(!w) return; x=x||{};
+  openSheet('<h3>'+(n?'Штраф работнику':'Исправить штраф')+'</h3><p class="muted" style="margin:-8px 0 14px">'+esc(w.name)+'. Вычитается из зарплаты этого месяца.</p>'+sumField("Сумма","f_amt",x.amount)+dateField("Дата","f_date",n?defDate():x.date)+field("За что","f_note",x.note,'placeholder="Напр. опоздание"')+buttons(null,n?"":"Удалить запись"),function(s){
+    onSave(s,function(){ var v=amount(); if(!v) return; var o=n?{id:uid()}:x; o.amount=v; o.date=val("f_date")||todayISO(); o.note=val("f_note"); if(n) w.fines.push(o); hideSheet(); done("Сохранено"); workerSheet(id); });
+    onDel(s,function(){ w.fines=w.fines.filter(function(y){return y!==x;}); hideSheet(); done("Удалено"); workerSheet(id); });
+  },function(){workerSheet(id);}); }
 
-/* ----- EXPENSES ----- */
+/* ----- расходы ----- */
 var expFilter="Все";
-function viewExpenses(){
-  var monthExp=state.expenses.filter(function(e){return monthKey(e.date)===curMonth();}).reduce(function(s,e){return s+(Number(e.amount)||0);},0);
-  var list=state.expenses.slice().sort(function(a,b){return (b.date||"").localeCompare(a.date||"");});
-  if(expFilter!=="Все") list=list.filter(function(e){return e.cat===expFilter;});
-  var colors={"Аренда":"brand","Зарплата":"green","Штраф":"red","Прочее":"amber"};
-  var items=list.map(function(e){ var c=colors[e.cat]||"brand";
-    return '<div class="card item"><div class="main"><div class="name"><span class="chip '+c+'">'+esc(e.cat)+'</span></div><div class="sub">'+esc(dateRu(e.date))+(e.note?' · '+esc(e.note):'')+'</div>'+(carName(e.carId)?'<div class="sub">'+esc(carName(e.carId))+'</div>':'')+'</div>'+
-      '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px"><div class="amt">'+fmt(e.amount)+'</div>'+
-      '<div class="actions"><button class="iconbtn" data-edit-exp="'+e.id+'"><svg viewBox="0 0 24 24"><path d="M4 20h4L18 10l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button>'+
-      '<button class="iconbtn" data-del-exp="'+e.id+'"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button></div></div></div>';
-  }).join("");
-  var chips=["Все"].concat(CATS).map(function(f){return '<button class="filter'+(f===expFilter?' active':'')+'" data-filter="'+esc(f)+'">'+esc(f)+'</button>';}).join("");
-  return '<div class="section-head"><h2>Расходы</h2><button class="btn" data-add-exp><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Расход</button></div>'+
-    '<div class="card stat" style="margin-bottom:14px;box-shadow:var(--shadow)"><div class="lbl">Расходы за текущий месяц</div><div class="val">'+fmt(monthExp)+'</div></div>'+
-    '<div class="filters">'+chips+'</div>'+
-    (list.length?'<div class="list">'+items+'</div>':'<div class="card empty"><svg viewBox="0 0 24 24"><path d="M3 7.5h18v11H3z"/><path d="M3 10.5h18"/></svg><div>Нет расходов в этой категории.</div></div>');
+VIEWS.expenses=function(){
+  var all=spent(month), list=all.filter(function(e){return expFilter==="Все"||e.cat===expFilter;}).sort(newest);
+  return head("Расходы","addExp","Расход")+monthBar()+'<div class="card stat" style="margin-bottom:14px;box-shadow:var(--shadow)"><div class="lbl">'+(expFilter==="Все"?"Всего за месяц":esc(expFilter)+" за месяц")+'</div><div class="val">'+fmt(sum(list))+'</div></div>'+
+    '<div class="filters">'+["Все"].concat(CATS).map(function(f){return '<button class="filter'+(f===expFilter?' active':'')+'"'+act("expFilter",f)+'>'+f+'</button>';}).join("")+'</div>'+
+    (list.length?'<div class="list">'+list.map(function(e){ return '<div class="card item tap" role="button" tabindex="0"'+act("editExp",e.id)+'><div class="main"><span class="chip '+(CATCOL[e.cat]||"gray")+'">'+esc(e.cat)+'</span><div class="sub">'+esc(join(dateRu(e.date),e.note))+'</div>'+(carName(e.carId)?'<div class="sub">'+esc(carName(e.carId))+'</div>':'')+'</div><div class="amt">'+fmt(e.amount)+'</div></div>'; }).join("")+'</div>':empty("card","За этот месяц расходов нет."));
+};
+function expForm(e,car){ var n=!e; e=e||{carId:car,cat:expFilter!=="Все"&&expFilter!=="Зарплата"?expFilter:"Прочее"};
+  var cats=CATS.filter(function(c){return c!=="Зарплата"||!n;}); if(e.cat&&cats.indexOf(e.cat)<0) cats.push(e.cat);
+  var linked=!!e.workerId; // зарплата привязана к работнику, категорию не меняем
+  openSheet('<h3>'+(n?'Новый расход':'Исправить расход')+'</h3>'+(linked?'<p class="muted" style="margin:-8px 0 14px">'+esc(e.note)+'</p>':select("Категория","f_cat",cats.map(function(c){return [c,c];}),e.cat))+sumField("Сумма","f_amt",e.amount)+dateField("Дата","f_date",n?defDate():e.date)+(linked?"":carField(e.carId)+field("Заметка","f_note",e.note,'placeholder="Напр. офис"'))+(n?'<p class="muted" style="font-size:13px;margin:0 0 12px">Зарплату выдавайте в разделе «Работники».</p>':'')+buttons(null,n?"":"Удалить запись"),function(s){
+    onSave(s,function(){ var v=amount(); if(!v) return; var o=n?{id:uid()}:e; o.amount=v; o.date=val("f_date")||todayISO(); if(!linked){ o.cat=val("f_cat"); o.note=val("f_note"); if(s.querySelector("#f_car")) o.carId=val("f_car"); } if(n) state.expenses.unshift(o); hideSheet(); done("Сохранено"); if(car) carSheet(car); });
+    onDel(s,function(){ confirmSheet("Удалить расход "+fmt(e.amount)+"?",function(){ state.expenses=state.expenses.filter(function(y){return y!==e;}); done("Удалено"); }); });
+  },car?function(){carSheet(car);}:null); }
+
+/* ----- отчёт ----- */
+VIEWS.reports=function(){
+  var inc=receipts(month).sort(newest), exp=spent(month), got=sum(inc), out=sum(exp), bal=r2(got-out), rows="";
+  var cats={}; exp.forEach(function(e){ cats[e.cat]=r2(num(cats[e.cat])+num(e.amount)); });
+  for(var i=0,m=curMonth();i<12;i++,m=shift(m,-1)){ var g=sum(receipts(m)), o=sum(spent(m)); if(g||o||i<3) rows+='<tr class="tap"'+act("setMonth",m)+'><td>'+monthRu(m)+'</td><td>'+fmt(g)+'</td><td>'+fmt(o)+'</td><td class="'+(g-o<0?'red':'green')+'">'+fmt(g-o)+'</td></tr>'; }
+  return head("Отчёт","","",true)+monthBar()+'<div class="card set">'+kv("Пришло",'<span class="green">'+fmt(got)+'</span>')+kv("Ушло",fmt(out))+kv("Осталось",'<span class="'+(bal<0?'red':'green')+'">'+fmt(bal)+'</span>',"total")+'</div>'+
+    '<div class="card set"><h3>На что ушло</h3>'+(exp.length?Object.keys(cats).sort(function(a,b){return cats[b]-cats[a];}).map(function(k){return kv(esc(k),fmt(cats[k]))+'<div class="bar"><i style="width:'+Math.round(cats[k]/out*100)+'%"></i></div>';}).join(""):'<p style="margin:0">Расходов нет</p>')+'</div>'+
+    '<div class="card set"><h3>Что пришло</h3>'+(inc.length?'<div class="log" style="border:none">'+inc.map(function(x){return line(receiptAct(x),esc(x.title),esc(join(dateRu(x.date),x.note,carName(x.carId))),fmt(x.amount),"green");}).join("")+'</div>':'<p style="margin:0">Оплат нет</p>')+'</div>'+
+    '<div class="card set"><h3>По месяцам</h3><div class="repwrap"><table class="rep"><tr><th>Месяц</th><th>Пришло</th><th>Ушло</th><th>Осталось</th></tr>'+rows+'</table></div></div>';
+};
+
+/* ----- ещё, настройки ----- */
+VIEWS.more=function(){ var n=state.workers.filter(function(w){return w.active;}).length;
+  function mi(v,i,t,s){ return '<button class="card menu-item"'+act("go",v)+'><div class="tile">'+ic(i)+'</div><div class="mi-main"><b>'+t+'</b><div>'+s+'</div></div><div class="chev">›</div></button>'; }
+  return head("Ещё")+'<div class="list">'+mi("workers","men","Работники","Зарплаты, авансы, штрафы. В штате "+n)+mi("reports","chart","Отчёт","Доходы и расходы по месяцам")+mi("settings","gear","Настройки","Копия данных, напоминания, PIN-код, валюта")+'</div>'; };
+VIEWS.settings=function(){
+  var s=state.settings, custom=s.cur&&!CURRENCIES.some(function(c){return c[0]===s.cur;}), at=""; try{ at=localStorage.getItem(BKEY)||""; }catch(e){}
+  var allowed=A&&A.notifyAllowed(), hours=[]; for(var h=7;h<22;h++) hours.push([h,h+":00"]);
+  return head("Настройки","","",true)+
+  '<div class="card set"><h3>Копия данных</h3><p>'+(at?'Последний файл сохранён '+esc(dateRu(at))+'. ':'')+'Сохраняйте копию раз в неделю. Если телефон потеряется, данные вернутся из файла.</p>'+
+    '<button class="btn block"'+act("backupSave")+'>Сохранить в файл</button>'+(A?'<button class="btn ghost block"'+act("backupShare")+'>Отправить себе (WhatsApp, почта)</button>':'')+'<button class="btn ghost block"'+act("backupOpen")+'>Вернуть данные из файла</button><button class="btn ghost block"'+act("backupText")+'>Вставить старую копию текстом</button></div>'+
+  (A?'<div class="card set"><h3>Напоминания о долгах</h3><p>'+(s.remind?(allowed?'Включены. Телефон напомнит в день оплаты и если срок прошёл.':'Телефон запретил уведомления. Разрешите их в настройках телефона.'):'Телефон сам напомнит в день оплаты и если срок прошёл.')+'</p>'+
+    (s.remind&&allowed?select("Во сколько напоминать, примерно","s_hour",hours,s.remindHour||9):'')+'<button class="btn block '+(s.remind&&allowed?'ghost':'')+'"'+act(s.remind&&allowed?"remindOff":"remindOn")+'>'+(s.remind&&allowed?'Выключить':'Включить напоминания')+'</button></div>':'')+
+  '<div class="card set"><h3>Вход по PIN-коду</h3><p>'+(getPin()?'Включён. Приложение спрашивает код при входе.':'Чтобы никто другой не увидел ваши записи.')+'</p>'+(getPin()?'<button class="btn ghost block"'+act("pinSet")+'>Сменить PIN</button><button class="btn ghost block"'+act("pinOff")+'>Выключить</button>':'<button class="btn block"'+act("pinSet")+'>Поставить PIN</button>')+'</div>'+
+  '<div class="card set"><h3>Общее</h3>'+field("Название бизнеса","s_biz",s.biz)+select("Валюта","s_cur",[["","Без значка"]].concat(CURRENCIES,[["*","Другой значок"]]),custom?"*":s.cur)+'<div class="field"'+(custom?'':' hidden')+'><label for="s_cur2">Свой значок</label><input id="s_cur2" value="'+esc(custom?s.cur:"")+'" placeholder="₺"></div>'+select("Страна для WhatsApp","s_cc",[["","Не выбрана"]].concat(CODES),s.cc)+'<button class="btn block"'+act("saveSettings")+'>Сохранить</button></div>'+
+  '<div class="card set"><button class="btn ghost block"'+act("privacy")+'>Политика конфиденциальности</button><button class="btn ghost block"'+act("sample")+'>Загрузить пример</button><button class="btn block danger"'+act("clear")+'>Удалить все данные</button></div>';
+};
+
+/* ----- копия данных ----- */
+function backupName(){ return "Moy-biznes-"+todayISO()+".txt"; }
+function backupText(){ return JSON.stringify(state); }
+function backupSaved(ok){ if(!ok){ toast("Файл не сохранён"); return; } try{ localStorage.setItem(BKEY,todayISO()); }catch(e){} toast("Копия сохранена"); if(view==="settings") render(true); }
+window.onBackupSaved=backupSaved;
+function restore(t){ var d; try{ d=JSON.parse(String(t).replace(/^\uFEFF/,"").trim()); }catch(e){ d=null; }
+  if(!d||!["clients","cars","workers","expenses"].every(function(k){return Array.isArray(d[k]);})){ toast("Это не копия «Мой бизнес»"); return; }
+  confirmSheet("Заменить все текущие записи копией? В копии: клиентов "+d.clients.length+", расходов "+d.expenses.length+", работников "+d.workers.length+".",function(){ state=normalize(d); month=curMonth(); done("Данные восстановлены"); },"Заменить"); }
+window.onBackupFile=restore;
+window.onBackupError=function(){ toast("Не удалось прочитать файл"); };
+function backupSave(){ if(A){ A.saveFile(backupName(),backupText()); return; }
+  var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([backupText()],{type:"text/plain"})); a.download=backupName(); a.click(); backupSaved(true); }
+function backupOpen(){ if(A){ A.openFile(); return; } var i=document.createElement("input"); i.type="file"; i.onchange=function(){ if(i.files[0]) i.files[0].text().then(restore,window.onBackupError); }; i.click(); }
+
+/* ----- напоминания ----- */
+function syncReminders(){ if(!A) return; var s=state.settings;
+  A.setReminders(JSON.stringify({on:!!s.remind,hour:num(s.remindHour)||9,items:state.clients.filter(function(c){return c.due&&remain(c)>0;}).map(function(c){return {n:c.name,a:fmt(remain(c)),d:c.due};})})); }
+window.onNotify=function(ok){ if(ok){ state.settings.remind=true; done("Напоминания включены"); } else { state.settings.remind=false; save(); render(true);
+  confirmSheet("Телефон не разрешает уведомления. Открыть настройки телефона и разрешить?",function(){ A.notifySettings(); },"Открыть"); } };
+
+/* ----- PIN ----- */
+var pinBuf="", pinMode=null, pinFirst="", pinTimer;
+function getPin(){ try{ return JSON.parse(localStorage.getItem(PINKEY)); }catch(e){ return null; } }
+function setPin(p){ try{ if(p) localStorage.setItem(PINKEY,JSON.stringify(p)); else localStorage.removeItem(PINKEY); }catch(e){} if(A) A.setPrivate(!!p); }
+function hash(s,salt){ var a=0xdeadbeef,b=0x41c6ce57; for(var r=0;r<2000;r++){ var t=salt+s+r; for(var i=0;i<t.length;i++){ var c=t.charCodeAt(i); a=Math.imul(a^c,2654435761); b=Math.imul(b^c,1597334677); } } return (a>>>0).toString(16)+(b>>>0).toString(16); }
+function showLock(mode,title){ pinMode=mode; pinBuf=""; var l=document.getElementById("lock"), k="";
+  for(var i=1;i<10;i++) k+='<button data-pin="'+i+'">'+i+'</button>';
+  l.innerHTML='<h2>'+title+'</h2><div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="msg" role="alert"></div><div class="pad">'+k+(mode==="enter"?'<span></span>':'<button class="txt" data-pin="x">Отмена</button>')+'<button data-pin="0">0</button><button class="txt" data-pin="d">Стереть</button></div>'+(mode==="enter"?'<button class="forgot" data-pin="f">Забыли PIN?</button>':'');
+  l.hidden=false; if(mode==="enter") pinWait(); }
+function hideLock(){ var l=document.getElementById("lock"); l.hidden=true; l.innerHTML=""; pinMode=null; pinFirst=""; clearTimeout(pinTimer); }
+function pinMsg(t){ var m=document.querySelector("#lock .msg"); if(m) m.textContent=t; }
+function pinWait(){ var p=getPin(), left=p&&p.until?Math.ceil((p.until-Date.now())/1000):0; clearTimeout(pinTimer); if(left>60){ left=60; } // часы могли перевести назад
+  if(left>0){ pinMsg("Много ошибок. Подождите "+left+" сек."); pinTimer=setTimeout(pinWait,1000); return true; } if(p&&p.until){ p.until=0; setPin(p); pinMsg(""); } return false; }
+function pinKey(k){
+  if(k==="f"){ if(A) A.unlockDevice(); else pinMsg("Сбросить PIN можно только в приложении на телефоне"); return; }
+  if(k==="x"){ hideLock(); return; }
+  if(pinMode==="enter"&&pinWait()) return;
+  if(k==="d") pinBuf=pinBuf.slice(0,-1); else if(pinBuf.length<4) pinBuf+=k;
+  document.querySelectorAll("#lock .dots i").forEach(function(d,i){ d.classList.toggle("on",i<pinBuf.length); }); if(k!=="d") pinMsg("");
+  if(pinBuf.length<4) return; var v=pinBuf, p=getPin();
+  if(pinMode==="enter"){ if(!p||hash(v,p.s)===p.h){ if(p){ p.n=0; p.until=0; setPin(p); } hideLock(); return; }
+    p.n=num(p.n)+1; if(p.n>=5){ p.n=0; p.until=Date.now()+30000; } setPin(p); showLock("enter","Введите PIN"); if(!p.until) pinMsg("Неверный PIN"); return; }
+  if(pinMode==="new"){ pinFirst=v; showLock("repeat","Повторите PIN"); return; }
+  if(v!==pinFirst){ showLock("new","Придумайте PIN"); pinMsg("Коды не совпали, попробуйте ещё раз"); return; }
+  var salt=uid(); setPin({s:salt,h:hash(v,salt)}); hideLock(); toast("PIN включён"); render(true);
 }
-function expForm(e){ e=e||{};
-  var opts=CATS.map(function(c){return '<option'+(e.cat===c?' selected':'')+'>'+c+'</option>';}).join("");
-  return '<h3>'+(e.id?'Изменить расход':'Новый расход')+'</h3>'+
-  '<div class="field"><label>Категория</label><select id="f_cat">'+opts+'</select></div>'+
-  '<div class="field"><label>Сумма</label><input id="f_amt" inputmode="decimal" value="'+(e.amount!=null?e.amount:"")+'" placeholder="0"></div>'+
-  '<div class="field"><label>Дата</label><input id="f_date" type="date" value="'+esc(e.date||todayISO())+'"></div>'+
-  (state.cars.length?'<div class="field"><label>Машина</label><select id="f_car"><option value="">Не относится к машине</option>'+state.cars.map(function(c){return '<option value="'+esc(c.id)+'"'+(e.carId===c.id?' selected':'')+'>'+esc(carName(c.id))+'</option>';}).join("")+'</select></div>':'')+
-  '<div class="field"><label>Заметка</label><textarea id="f_note" placeholder="Напр. офис, водитель Ашот">'+esc(e.note||"")+'</textarea></div>'+
-  '<div class="sheet-actions"><button class="btn ghost" data-x>Отмена</button><button class="btn" data-save>Сохранить</button></div>';
-}
-function openExp(e){ openSheet(expForm(e),function(s){
-  s.querySelector("[data-x]").onclick=closeSheet;
-  s.querySelector("[data-save]").onclick=function(){ var amt=money(s.querySelector("#f_amt").value); if(!amt){toast("Введите сумму числом");return;}
-    var obj={id:(e&&e.id)||uid(),cat:s.querySelector("#f_cat").value,amount:amt,date:s.querySelector("#f_date").value||todayISO(),note:s.querySelector("#f_note").value.trim()};
-    var car=s.querySelector("#f_car"); if(car&&car.value)obj.carId=car.value; if(e&&e.workerId&&obj.cat==="Зарплата")obj.workerId=e.workerId;
-    if(e&&e.id){var i=state.expenses.findIndex(function(x){return x.id===e.id;});state.expenses[i]=obj;} else state.expenses.unshift(obj);
-    save();closeSheet();render();toast("Сохранено"); };
-}); }
+/* ответ Android после проверки блокировки телефона: ok, no или none */
+window.onDeviceUnlock=function(r){ if(pinMode!=="enter") return; if(r==="ok"){ setPin(null); hideLock(); toast("PIN снят. Новый можно поставить в настройках"); render(true); } else if(r==="none") pinMsg("На телефоне нет блокировки экрана, поэтому сбросить PIN нельзя"); };
+/* возврат в приложение */
+var hiddenAt=0;
+document.addEventListener("visibilitychange",function(){ if(document.hidden){ hiddenAt=Date.now(); return; } window.appShow(hiddenAt?Date.now()-hiddenAt:0); });
+var shownDay=todayISO();
+window.appShow=function(ms){ if(ms>60000&&getPin()&&pinMode!=="enter") showLock("enter","Введите PIN");
+  var t=todayISO(); if(t!==shownDay){ if(month===monthKey(shownDay)) month=monthKey(t); shownDay=t; } if(scrim.hidden&&document.activeElement&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) render(true); };
 
-/* ----- MORE (hub) ----- */
-function viewMore(){
-  var activeW=state.workers.filter(function(w){return w.active;}).length;
-  return '<div class="section-head"><h2>Ещё</h2></div>'+
-  '<div class="list">'+
-    '<button class="card menu-item" data-go="workers"><div class="tile"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><path d="M16 5.5a3 3 0 0 1 0 6"/><path d="M17 15c2.4.4 4 2.2 4 5"/></svg></div><div class="mi-main"><b>Работники</b><div>Приём, увольнение, зарплаты — '+activeW+' в штате</div></div><div class="chev">›</div></button>'+
-    '<button class="card menu-item" data-go="settings"><div class="tile"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.5 7l2.1 2.1M17.4 14.9l2.1 2.1M2.5 12h3M18.5 12h3M4.5 17l2.1-2.1M17.4 9.1l2.1-2.1"/></svg></div><div class="mi-main"><b>Настройки</b><div>Название, валюта, резервная копия</div></div><div class="chev">›</div></button>'+
-  '</div>';
-}
+/* ---------- действия по нажатию ---------- */
+function client(id){ return byId(state.clients,id); }
+var ACT={
+  close:closeSheet, go:function(v){ hideSheet(); nav(v); },
+  month:function(n){ month=shift(month,+n); render(true); }, setMonth:function(m){ month=m; render(); },
+  addClient:function(){ clientForm(); }, client:clientSheet, editClient:function(id){ clientForm(client(id)); },
+  payment:function(id){ entryForm(id,"payment"); }, debt:function(id){ entryForm(id,"debt"); },
+  entry:function(id,b){ var c=client(b.getAttribute("data-c")),k=b.getAttribute("data-k"); entryForm(c.id,k,byId(k==="debt"?c.debts:c.payments,id)); },
+  delClient:function(id){ var c=client(id); confirmSheet("Удалить клиента «"+c.name+"»?"+(c.payments.length?" Его оплаты останутся в отчёте.":""),function(){
+    c.payments.forEach(function(p){ if(p.date) state.incomes.push({id:p.id,date:p.date,amount:p.amount,carId:p.carId,title:c.name,note:p.note||""}); });
+    state.clients=state.clients.filter(function(x){return x!==c;}); done("Удалено"); },"Удалить",function(){clientSheet(id);}); },
+  dial:function(id){ dial(client(id)); }, whatsapp:function(id){ whatsapp(client(id)); },
+  addCar:function(){ carForm(); }, car:carSheet, editCar:function(id){ carForm(byId(state.cars,id)); }, carIncome:function(id){ incomeForm(null,id); }, carExpense:function(id){ expForm(null,id); }, editIncome:function(id){ incomeForm(byId(state.incomes,id)); },
+  delCar:function(id){ var c=byId(state.cars,id); confirmSheet("Удалить машину «"+c.name+"»? Её доходы и расходы останутся в отчёте.",function(){ state.cars=state.cars.filter(function(x){return x!==c;}); done("Удалено"); },"Удалить",function(){carSheet(id);}); },
+  addWorker:function(){ workerForm(); }, worker:workerSheet, editWorker:function(id){ workerForm(byId(state.workers,id)); }, workerFilter:function(f){ workerFilter=f; render(true); },
+  payWorker:payForm, fine:function(id){ fineForm(id); }, editFine:function(id,b){ var w=b.getAttribute("data-c"); fineForm(w,byId(byId(state.workers,w).fines,id)); }, dialWorker:function(id){ dial(byId(state.workers,id)); },
+  toggleWorker:function(id){ var w=byId(state.workers,id); if(w.active) confirmSheet("Уволить «"+w.name+"»? Записи о нём останутся.",function(){ w.active=false; w.firedDate=todayISO(); done("Уволен"); },"Уволить",function(){workerSheet(id);}); else { w.active=true; w.hired=todayISO(); delete w.firedDate; hideSheet(); done("Снова в штате"); } },
+  delWorker:function(id){ var w=byId(state.workers,id); confirmSheet("Удалить «"+w.name+"» насовсем? Выданные зарплаты останутся в расходах.",function(){ state.workers=state.workers.filter(function(x){return x!==w;}); done("Удалено"); },"Удалить",function(){workerSheet(id);}); },
+  addExp:function(){ expForm(); }, editExp:function(id){ expForm(byId(state.expenses,id)); }, expFilter:function(f){ expFilter=f; render(true); },
+  backupSave:backupSave, backupShare:function(){ A.shareFile(backupName(),backupText()); }, backupOpen:backupOpen,
+  backupText:function(){ openSheet('<h3>Вставить копию текстом</h3>'+area("Текст копии","f_text","")+buttons("Восстановить"),function(s){ onSave(s,function(){ restore(val("f_text")); }); }); },
+  remindOn:function(){ A.askNotify(); }, remindOff:function(){ state.settings.remind=false; done("Напоминания выключены"); },
+  pinSet:function(){ showLock("new","Придумайте PIN"); }, pinOff:function(){ confirmSheet("Выключить вход по PIN-коду?",function(){ setPin(null); render(true); toast("PIN выключен"); },"Выключить"); },
+  saveSettings:function(){ function v(i){return document.getElementById(i).value.trim();} state.settings.biz=v("s_biz")||"Мой бизнес"; state.settings.cur=cleanCur(v("s_cur")==="*"?v("s_cur2"):v("s_cur")); state.settings.cc=v("s_cc"); done("Настройки сохранены"); },
+  privacy:showPrivacy,
+  sample:function(){ if(state.clients.length+state.cars.length+state.workers.length+state.expenses.length+state.incomes.length) confirmSheet("Загрузить пример? Все текущие записи будут удалены.",loadSample,"Загрузить"); else loadSample(); },
+  clear:function(){ confirmSheet("Удалить ВСЕ записи? Вернуть их можно будет только из файла копии.",function(){ var s=state.settings; state=blank(); state.settings=s; done("Всё удалено"); }); }
+};
+document.addEventListener("click",function(e){
+  var p=e.target.closest("[data-pin]"); if(p){ pinKey(p.getAttribute("data-pin")); return; }
+  var b=e.target.closest("[data-a]"); if(!b||b.disabled) return; ACT[b.getAttribute("data-a")](b.getAttribute("data-id"),b); });
+document.addEventListener("keydown",function(e){ if((e.key==="Enter"||e.key===" ")&&e.target.getAttribute&&e.target.getAttribute("role")==="button"){ e.preventDefault(); e.target.click(); } });
+document.addEventListener("change",function(e){ if(e.target.id==="s_hour"){ state.settings.remindHour=+e.target.value; done("Время сохранено"); } });
 
-/* ----- SETTINGS ----- */
-function viewSettings(){
-  var custom=CURRENCIES.every(function(c){return c[0]!==state.settings.cur;}) && state.settings.cur!=="";
-  var opts=CURRENCIES.map(function(c){return '<option value="'+esc(c[0])+'"'+(c[0]===state.settings.cur?' selected':'')+'>'+esc(c[1])+'</option>';}).join("")+'<option value="__custom__"'+(custom?' selected':'')+'>Другой значок…</option>';
-  return '<a class="back" data-go="more"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Ещё</a>'+
-  '<div class="section-head"><h2>Настройки</h2></div>'+
-  '<div class="card" style="padding:16px;margin-bottom:14px">'+
-    '<div class="field"><label>Название бизнеса</label><input id="s_biz" value="'+esc(state.settings.biz)+'"></div>'+
-    '<div class="field" style="margin-bottom:0"><label>Валюта</label><select id="s_cur_sel">'+opts+'</select>'+
-      '<input id="s_cur_custom" value="'+esc(custom?state.settings.cur:"")+'" placeholder="Свой значок, напр. ₺" style="margin-top:10px;'+(custom?'':'display:none')+'"></div>'+
-    '<button class="btn block" id="s_save" style="margin-top:14px">Сохранить настройки</button>'+
-  '</div>'+
-  '<div class="card" style="padding:16px;margin-bottom:14px">'+
-    '<h3 style="font-size:15px;margin-bottom:6px">Резервная копия</h3>'+
-    '<p class="muted" style="font-size:13px;margin:0 0 12px">Данные хранятся на этом устройстве. Скопируйте текст копии и сохраните его. На другом устройстве вставьте его сюда, чтобы перенести.</p>'+
-    '<button class="btn ghost block" id="s_copy" style="margin-bottom:10px">Скопировать все данные</button>'+
-    '<div class="field"><label>Восстановить из текста копии</label><textarea id="s_import" placeholder="Вставьте сюда текст копии"></textarea></div>'+
-    '<button class="btn block" id="s_restore">Восстановить данные</button>'+
-  '</div>'+
-  '<div class="card" style="padding:16px;margin-bottom:14px">'+
-    '<button class="btn ghost block" id="s_sample" style="margin-bottom:10px">Загрузить пример данных</button>'+
-    '<button class="btn block danger" id="s_clear">Очистить все данные</button>'+
-  '</div>'+
-  '<button class="btn ghost block" id="s_privacy" style="margin-bottom:14px">Политика конфиденциальности</button>'+
-  '<p class="muted" style="font-size:12px;text-align:center;padding:0 10px 10px">Регулярно делайте резервную копию, чтобы не потерять данные при переустановке.</p>';
-}
-
-/* ---------- bind ---------- */
-function bind(){
-  var app=document.getElementById("app");
-  app.querySelectorAll("[data-go]").forEach(function(b){ b.onclick=function(){ nav(b.getAttribute("data-go")); }; });
-  var sm=app.querySelector("[data-sample]"); if(sm) sm.onclick=function(){ loadSample(); save(); render(); toast("Пример загружен"); };
-
-  var add=app.querySelector("[data-add-client]"); if(add) add.onclick=function(){ openClient(); };
-  var se=app.querySelector("#clientSearch"); if(se) se.oninput=function(){ clientQuery=se.value; app.innerHTML=viewClients(); bind(); var a=app.querySelector("#clientSearch"); if(a){a.focus();a.setSelectionRange(a.value.length,a.value.length);} };
-  app.querySelectorAll("[data-edit-client]").forEach(function(b){ b.onclick=function(){ openClient(state.clients.find(function(x){return x.id===b.getAttribute("data-edit-client");})); }; });
-  app.querySelectorAll("[data-pay]").forEach(function(b){ b.onclick=function(){ openPayment(state.clients.find(function(x){return x.id===b.getAttribute("data-pay");})); }; });
-  app.querySelectorAll("[data-del-client]").forEach(function(b){ b.onclick=function(){ var c=state.clients.find(function(x){return x.id===b.getAttribute("data-del-client");}); confirmSheet("Удалить клиента «"+c.name+"»?",function(){ state.clients=state.clients.filter(function(x){return x.id!==c.id;}); save();render();toast("Удалено"); }); }; });
-
-  var ac=app.querySelector("[data-add-car]"); if(ac) ac.onclick=function(){ openCar(); };
-  app.querySelectorAll("[data-edit-car]").forEach(function(b){ b.onclick=function(){ openCar(state.cars.find(function(x){return x.id===b.getAttribute("data-edit-car");})); }; });
-  app.querySelectorAll("[data-del-car]").forEach(function(b){ b.onclick=function(){ var c=state.cars.find(function(x){return x.id===b.getAttribute("data-del-car");}); confirmSheet("Удалить машину «"+c.name+"»?",function(){ state.cars=state.cars.filter(function(x){return x.id!==c.id;}); save();render();toast("Удалено"); }); }; });
-
-  var aw=app.querySelector("[data-add-worker]"); if(aw) aw.onclick=function(){ openWorker(); };
-  app.querySelectorAll("[data-wfilter]").forEach(function(b){ b.onclick=function(){ workerFilter=b.getAttribute("data-wfilter"); render(); }; });
-  app.querySelectorAll("[data-edit-worker]").forEach(function(b){ b.onclick=function(){ openWorker(state.workers.find(function(x){return x.id===b.getAttribute("data-edit-worker");})); }; });
-  app.querySelectorAll("[data-pay-worker]").forEach(function(b){ b.onclick=function(){ openSalary(state.workers.find(function(x){return x.id===b.getAttribute("data-pay-worker");})); }; });
-  app.querySelectorAll("[data-toggle-worker]").forEach(function(b){ b.onclick=function(){ var w=state.workers.find(function(x){return x.id===b.getAttribute("data-toggle-worker");}); if(w.active){ confirmSheet("Уволить «"+w.name+"»? Он останется в разделе «Уволенные».",function(){ w.active=false; save();render();toast("Уволен"); },"Уволить"); } else { w.active=true; save();render();toast("Снова в штате"); } }; });
-  app.querySelectorAll("[data-del-worker]").forEach(function(b){ b.onclick=function(){ var w=state.workers.find(function(x){return x.id===b.getAttribute("data-del-worker");}); confirmSheet("Удалить работника «"+w.name+"» насовсем?",function(){ state.workers=state.workers.filter(function(x){return x.id!==w.id;}); save();render();toast("Удалено"); }); }; });
-
-  var ae=app.querySelector("[data-add-exp]"); if(ae) ae.onclick=function(){ openExp(); };
-  app.querySelectorAll("[data-filter]").forEach(function(b){ b.onclick=function(){ expFilter=b.getAttribute("data-filter"); render(); }; });
-  app.querySelectorAll("[data-edit-exp]").forEach(function(b){ b.onclick=function(){ openExp(state.expenses.find(function(x){return x.id===b.getAttribute("data-edit-exp");})); }; });
-  app.querySelectorAll("[data-del-exp]").forEach(function(b){ b.onclick=function(){ var e=state.expenses.find(function(x){return x.id===b.getAttribute("data-del-exp");}); confirmSheet("Удалить этот расход?",function(){ state.expenses=state.expenses.filter(function(x){return x.id!==e.id;}); save();render();toast("Удалено"); }); }; });
-
-  var sel=app.querySelector("#s_cur_sel"); if(sel) sel.onchange=function(){ var ci=app.querySelector("#s_cur_custom"); ci.style.display=(sel.value==="__custom__")?"block":"none"; if(sel.value==="__custom__") ci.focus(); };
-  var sv=app.querySelector("#s_save"); if(sv) sv.onclick=function(){ state.settings.biz=app.querySelector("#s_biz").value.trim()||"Мой бизнес"; var sv2=app.querySelector("#s_cur_sel").value; state.settings.cur= sv2==="__custom__"? app.querySelector("#s_cur_custom").value.trim() : sv2; save();render();toast("Настройки сохранены"); };
-  var cp=app.querySelector("#s_copy"); if(cp) cp.onclick=function(){ var txt=JSON.stringify(state); if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){toast("Скопировано");},function(){showBackup(txt);}); } else showBackup(txt); };
-  var rs=app.querySelector("#s_restore"); if(rs) rs.onclick=function(){ var t=app.querySelector("#s_import").value.trim(); if(!t){toast("Вставьте текст копии");return;} var d; try{ d=JSON.parse(t); }catch(err){ toast("Это не текст резервной копии"); return; }
-    if(!d||!["clients","cars","workers","expenses"].every(function(k){return Array.isArray(d[k]);})){ toast("Это не текст резервной копии"); return; }
-    confirmSheet("Заменить текущие данные копией? В копии: клиентов "+d.clients.length+", расходов "+d.expenses.length+".",function(){ state.settings=Object.assign({biz:"Мой бизнес",cur:"₽"},d.settings||{}); state.clients=d.clients; state.cars=d.cars; state.workers=d.workers; state.expenses=d.expenses; save();render();toast("Данные восстановлены"); },"Заменить"); };
-  var smp=app.querySelector("#s_sample"); if(smp) smp.onclick=function(){ confirmSheet("Загрузить пример данных? Текущие данные будут заменены.",function(){ loadSample(); save(); render(); toast("Пример загружен"); },"Загрузить"); };
-  var pv=app.querySelector("#s_privacy"); if(pv) pv.onclick=showPrivacy;
-  var cl=app.querySelector("#s_clear"); if(cl) cl.onclick=function(){ confirmSheet("Удалить ВСЕ данные без возможности вернуть?",function(){ state.clients=[];state.cars=[];state.workers=[];state.expenses=[]; save();render();toast("Всё очищено"); }); };
-}
 function showPrivacy(){ openSheet('<h3>Политика конфиденциальности</h3><div style="font-size:14px">'+
   '<p>«Мой бизнес» помогает вести учёт клиентов, долгов, расходов, машин и работников. Разработчик: Goldstore.</p>'+
   '<p><b>Какие данные есть в приложении.</b> Только то, что вы ввели сами: имена, телефоны, суммы, даты и заметки. Разработчик эти данные не получает. У приложения нет сервера, регистрации, рекламы и аналитики.</p>'+
   '<p><b>Где они хранятся.</b> В памяти приложения на вашем устройстве. Если на телефоне включено резервное копирование Google, Android может сохранить копию в вашем аккаунте Google. Это можно отключить в настройках телефона.</p>'+
-  '<p><b>Копия вручную.</b> Создаётся по вашей команде. Где её хранить и кому передавать, решаете вы.</p>'+
-  '<p><b>Удаление.</b> «Очистить все данные» в настройках или удаление приложения.</p>'+
-  '<p><b>Контакт.</b> armsecservic@gmail.com</p></div><div class="sheet-actions"><button class="btn block" data-x>Закрыть</button></div>',
-  function(s){ s.querySelector("[data-x]").onclick=closeSheet; }); }
-function showBackup(txt){ openSheet('<h3>Копия данных</h3><p class="muted" style="font-size:13px;margin:-6px 0 12px">Выделите и скопируйте весь текст, сохраните его.</p><div class="field"><textarea style="min-height:160px" readonly>'+esc(txt)+'</textarea></div><div class="sheet-actions"><button class="btn block" data-x>Готово</button></div>',function(s){ s.querySelector("[data-x]").onclick=closeSheet; var ta=s.querySelector("textarea"); ta.focus(); ta.select(); }); }
+  '<p><b>Уведомления.</b> Напоминания о сроках оплаты создаёт сам телефон, и только если вы их включили.</p>'+
+  '<p><b>Файл копии, звонок и WhatsApp.</b> Приложение передаёт данные только по вашему нажатию: файл туда, куда вы выбрали, номер в приложение для звонков, номер и текст напоминания в WhatsApp. Дальше действуют правила этих приложений.</p>'+
+  '<p><b>PIN-код.</b> Закрывает вход в приложение и хранится только на устройстве. Записи и файл копии он не шифрует.</p>'+
+  '<p><b>Удаление.</b> «Удалить все данные» в настройках или удаление приложения. Сохранённые файлы копий удаляются отдельно.</p>'+
+  '<p><b>Контакт.</b> armsecservic@gmail.com</p></div><div class="sheet-actions"><button class="btn block" data-a="close">Закрыть</button></div>'); }
 
-/* ---------- date ---------- */
-document.getElementById("topDate").textContent=new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"long"});
-document.getElementById("topDate").onclick=function(){ nav("home"); };
+function loadSample(){ var T=new Date(); function day(n){ return iso(new Date(T.getFullYear(),T.getMonth(),T.getDate()+n)); } function md(n,d){ return shift(curMonth(),n)+"-"+d; }
+  var s=state.settings, t=todayISO(), m1=md(-1,"10");
+  state=normalize({settings:s,
+    cars:[{id:"v1",name:"Toyota Camry",plate:"77 AA 777",note:"в аренде"},{id:"v2",name:"Hyundai Accent",plate:"34 BC 120",note:""}],
+    clients:[{id:"c1",name:"Армен Петросян",phone:"077 12 34 56",carId:"v1",due:day(7),note:"Аренда авто",debts:[{date:m1,amount:150000,note:"Аренда"},{date:t,amount:60000,note:"Аренда"}],payments:[{date:m1,amount:90000,carId:"v1"},{date:t,amount:50000,carId:"v1"}]},
+      {id:"c2",name:"ООО «Транс»",phone:"",due:"",note:"",debts:[{date:m1,amount:380000,note:"Перевозка"}],payments:[{date:t,amount:380000,carId:"v2"}]},
+      {id:"c3",name:"Давид К.",phone:"",due:day(-3),note:"",debts:[{date:m1,amount:45000,note:"Ремонт"}],payments:[]}],
+    workers:[{id:"w1",name:"Ашот Григорян",position:"Водитель",phone:"093 11 22 33",salary:120000,hired:md(-3,"01"),active:true,fines:[{date:t,amount:5000,note:"Опоздание"}]},{id:"w2",name:"Лиана М.",position:"Менеджер",phone:"",salary:150000,hired:md(-2,"01"),active:true}],
+    expenses:[{cat:"Аренда",amount:200000,date:t,note:"Офис"},{cat:"Зарплата",amount:40000,date:t,note:"Аванс — Ашот Григорян",workerId:"w1",advance:true},{cat:"Топливо",amount:18000,date:t,note:"",carId:"v1"},{cat:"Аренда",amount:60000,date:m1,note:"Офис"}]});
+  view="home"; month=curMonth(); done("Пример загружен"); window.scrollTo(0,0); }
 
 /* ---------- кнопка «назад» Android: true = обработано ---------- */
-window.appBack=function(){ if(!document.getElementById("scrim").hidden){ closeSheet(); return true; } if(view==="workers"||view==="settings"){ nav("more"); return true; } if(view!=="home"){ nav("home"); return true; } return false; };
+window.appBack=function(){ if(pinMode==="enter") return false; if(pinMode){ hideLock(); return true; } if(!scrim.hidden){ closeSheet(); return true; }
+  if(["workers","settings","reports"].indexOf(view)>=0){ nav("more"); return true; } if(view!=="home"){ nav("home"); return true; } return false; };
 
-/* ---------- boot ---------- */
-load(); render();
-
-/* ---------- офлайн (service worker) ---------- */
-if("serviceWorker" in navigator && location.protocol==="https:"){ window.addEventListener("load",function(){ navigator.serviceWorker.register("service-worker.js").catch(function(){}); }); }
+/* ---------- запуск ---------- */
+load(); if(getPin()) showLock("enter","Введите PIN"); render(); syncReminders(); if(A) A.setPrivate(!!getPin());
 </script>
 </body>
 </html>

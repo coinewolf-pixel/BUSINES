@@ -1,29 +1,61 @@
 package com.biznes.app;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.KeyguardManager;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.WindowInsets;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+
 public class MainActivity extends Activity {
 
+    private static final int SAVE = 1, OPEN = 2, UNLOCK = 3, NOTIFY = 4;
+    private static final int MAX_FILE = 20 * 1024 * 1024;
+
     private WebView web;
+    private long stoppedAt;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            WebView.setWebContentsDebuggingEnabled(true); // только в отладочной сборке, для тестов
+        }
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true); // localStorage: здесь хранятся данные приложения
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                return true; // внутри приложения открывается только своя страница
+            }
+        });
+        web.addJavascriptInterface(new Bridge(), "Android");
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#0b4537"));
@@ -43,9 +75,180 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onStop() {
+        super.onStop();
+        stoppedAt = android.os.SystemClock.elapsedRealtime();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (stoppedAt > 0) {
+            js("window.appShow&&appShow(" + (android.os.SystemClock.elapsedRealtime() - stoppedAt) + ")");
+        }
+    }
+
+    @Override
     public void onBackPressed() {
         web.evaluateJavascript("window.appBack ? window.appBack() : false", handled -> {
             if (!"true".equals(handled)) finish();
         });
+    }
+
+    private void js(String code) {
+        web.evaluateJavascript(code, null);
+    }
+
+    private void start(Intent i, int code) {
+        try {
+            startActivityForResult(i, code);
+        } catch (ActivityNotFoundException e) {
+            js("toast('На телефоне нет подходящего приложения')");
+        }
+    }
+
+    private File backup() {
+        return new File(getCacheDir(), "backup.txt");
+    }
+
+    private void writeBackup(String text) throws IOException {
+        try (OutputStream o = new FileOutputStream(backup())) {
+            o.write(text.getBytes(StandardCharsets.UTF_8));
+        }
+    }
+
+    private static byte[] read(InputStream in) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] b = new byte[16384];
+        for (int n; (n = in.read(b)) > 0; ) {
+            out.write(b, 0, n);
+            if (out.size() > MAX_FILE) throw new IOException("too big");
+        }
+        return out.toByteArray();
+    }
+
+    @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        Uri uri = data == null ? null : data.getData();
+        if (code == UNLOCK) {
+            js("onDeviceUnlock('" + (result == RESULT_OK ? "ok" : "no") + "')");
+        } else if (code == SAVE && result == RESULT_OK && uri != null) {
+            boolean ok = false;
+            try (InputStream in = new java.io.FileInputStream(backup());
+                 OutputStream out = getContentResolver().openOutputStream(uri, "wt")) {
+                out.write(read(in));
+                ok = true;
+            } catch (Exception ignored) {
+            }
+            js("onBackupSaved(" + ok + ")");
+        } else if (code == OPEN && result == RESULT_OK && uri != null) {
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                js("onBackupFile(" + JSONObject.quote(new String(read(in), StandardCharsets.UTF_8)) + ")");
+            } catch (Exception e) {
+                js("onBackupError()");
+            }
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] p, int[] r) {
+        if (code == NOTIFY) js("onNotify(" + Reminders.allowed(this) + ")");
+    }
+
+    /** Функции телефона, доступные странице приложения. Вызываются не в главном потоке. */
+    private class Bridge {
+        @JavascriptInterface
+        public void openUrl(String url) {
+            Uri u = Uri.parse(url);
+            boolean tel = "tel".equals(u.getScheme());
+            if (!tel && !("https".equals(u.getScheme()) && "wa.me".equals(u.getHost()))) return;
+            runOnUiThread(() -> start(new Intent(tel ? Intent.ACTION_DIAL : Intent.ACTION_VIEW, u), 0));
+        }
+
+        @JavascriptInterface
+        public void saveFile(String name, String text) {
+            runOnUiThread(() -> {
+                try {
+                    writeBackup(text);
+                } catch (IOException e) {
+                    js("onBackupSaved(false)");
+                    return;
+                }
+                start(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("text/plain").putExtra(Intent.EXTRA_TITLE, name), SAVE);
+            });
+        }
+
+        @JavascriptInterface
+        public void shareFile(String name, String text) {
+            runOnUiThread(() -> {
+                try {
+                    writeBackup(text);
+                } catch (IOException e) {
+                    js("onBackupSaved(false)");
+                    return;
+                }
+                Uri u = new Uri.Builder().scheme("content").authority(getPackageName() + ".backup").appendPath(name).build();
+                Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, u)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                send.setClipData(android.content.ClipData.newRawUri(name, u));
+                start(Intent.createChooser(send, "Куда отправить копию"), 0);
+            });
+        }
+
+        @JavascriptInterface
+        public void openFile() {
+            runOnUiThread(() -> start(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), OPEN));
+        }
+
+        @JavascriptInterface
+        public void setReminders(String json) {
+            Reminders.save(getApplicationContext(), json);
+        }
+
+        @JavascriptInterface
+        public boolean notifyAllowed() {
+            return Reminders.allowed(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void askNotify() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFY);
+                } else {
+                    js("onNotify(" + Reminders.allowed(MainActivity.this) + ")");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void notifySettings() {
+            Intent i = Build.VERSION.SDK_INT >= 26
+                    ? new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
+                    : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
+            runOnUiThread(() -> start(i, 0));
+        }
+
+        /** С включённым PIN не показываем содержимое в списке недавних приложений. */
+        @JavascriptInterface
+        public void setPrivate(boolean on) {
+            if (Build.VERSION.SDK_INT >= 33) runOnUiThread(() -> setRecentsScreenshotEnabled(!on));
+        }
+
+        /** «Забыли PIN»: подтверждение блокировкой самого телефона. */
+        @SuppressWarnings("deprecation")
+        @JavascriptInterface
+        public void unlockDevice() {
+            runOnUiThread(() -> {
+                Intent i = getSystemService(KeyguardManager.class)
+                        .createConfirmDeviceCredentialIntent("Мой бизнес", "Подтвердите, что это ваш телефон");
+                if (i == null) js("onDeviceUnlock('none')");
+                else start(i, UNLOCK);
+            });
+        }
     }
 }
