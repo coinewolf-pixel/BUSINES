@@ -523,6 +523,7 @@ function viewSettings(){
     '<button class="btn ghost block" id="s_sample" style="margin-bottom:10px">Загрузить пример данных</button>'+
     '<button class="btn block danger" id="s_clear">Очистить все данные</button>'+
   '</div>'+
+  '<button class="btn ghost block" id="s_privacy" style="margin-bottom:14px">Политика конфиденциальности</button>'+
   '<p class="muted" style="font-size:12px;text-align:center;padding:0 10px 10px">Регулярно делайте резервную копию, чтобы не потерять данные при переустановке.</p>';
 }
 
@@ -561,8 +562,17 @@ function bind(){
     if(!d||!["clients","cars","workers","expenses"].every(function(k){return Array.isArray(d[k]);})){ toast("Это не текст резервной копии"); return; }
     confirmSheet("Заменить текущие данные копией? В копии: клиентов "+d.clients.length+", расходов "+d.expenses.length+".",function(){ state.settings=Object.assign({biz:"Мой бизнес",cur:"₽"},d.settings||{}); state.clients=d.clients; state.cars=d.cars; state.workers=d.workers; state.expenses=d.expenses; save();render();toast("Данные восстановлены"); },"Заменить"); };
   var smp=app.querySelector("#s_sample"); if(smp) smp.onclick=function(){ confirmSheet("Загрузить пример данных? Текущие данные будут заменены.",function(){ loadSample(); save(); render(); toast("Пример загружен"); },"Загрузить"); };
+  var pv=app.querySelector("#s_privacy"); if(pv) pv.onclick=showPrivacy;
   var cl=app.querySelector("#s_clear"); if(cl) cl.onclick=function(){ confirmSheet("Удалить ВСЕ данные без возможности вернуть?",function(){ state.clients=[];state.cars=[];state.workers=[];state.expenses=[]; save();render();toast("Всё очищено"); }); };
 }
+function showPrivacy(){ openSheet('<h3>Политика конфиденциальности</h3><div style="font-size:14px">'+
+  '<p>«Мой бизнес» помогает вести учёт клиентов, долгов, расходов, машин и работников. Разработчик: Goldstore.</p>'+
+  '<p><b>Какие данные есть в приложении.</b> Только то, что вы ввели сами: имена, телефоны, суммы, даты и заметки. Разработчик эти данные не получает. У приложения нет сервера, регистрации, рекламы и аналитики.</p>'+
+  '<p><b>Где они хранятся.</b> В памяти приложения на вашем устройстве. Если на телефоне включено резервное копирование Google, Android может сохранить копию в вашем аккаунте Google. Это можно отключить в настройках телефона.</p>'+
+  '<p><b>Копия вручную.</b> Создаётся по вашей команде. Где её хранить и кому передавать, решаете вы.</p>'+
+  '<p><b>Удаление.</b> «Очистить все данные» в настройках или удаление приложения.</p>'+
+  '<p><b>Контакт.</b> armsecservic@gmail.com</p></div><div class="sheet-actions"><button class="btn block" data-x>Закрыть</button></div>',
+  function(s){ s.querySelector("[data-x]").onclick=closeSheet; }); }
 function showBackup(txt){ openSheet('<h3>Копия данных</h3><p class="muted" style="font-size:13px;margin:-6px 0 12px">Выделите и скопируйте весь текст, сохраните его.</p><div class="field"><textarea style="min-height:160px" readonly>'+esc(txt)+'</textarea></div><div class="sheet-actions"><button class="btn block" data-x>Готово</button></div>',function(s){ s.querySelector("[data-x]").onclick=closeSheet; var ta=s.querySelector("textarea"); ta.focus(); ta.select(); }); }
 
 /* ---------- date ---------- */
