@@ -9,6 +9,12 @@ def ok(n, c, info=""):
     if not c: bad.append(n); shot("fail-%d" % len(bad))
 def launch(): sh(f"am start -W -n {P}/com.biznes.app.MainActivity"); time.sleep(4)
 def ev(js):
+    for i in range(20):
+        try: return ev1(js)
+        except (OSError, IndexError, subprocess.CalledProcessError, websocket.WebSocketException):
+            if i == 19: raise
+            time.sleep(3)
+def ev1(js):
     pid = sh(f"pidof {P}").strip()
     subprocess.run(["adb", "forward", "tcp:9222", f"localabstract:webview_devtools_remote_{pid}"], check=True, capture_output=True)
     u = [x for x in json.load(urllib.request.urlopen("http://127.0.0.1:9222/json", timeout=20)) if "index.html" in x["url"]][0]["webSocketDebuggerUrl"]

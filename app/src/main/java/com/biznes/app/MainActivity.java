@@ -163,7 +163,8 @@ public class MainActivity extends Activity {
             Uri u = Uri.parse(url);
             boolean tel = "tel".equals(u.getScheme());
             if (!tel && !("https".equals(u.getScheme()) && "wa.me".equals(u.getHost()))) return;
-            runOnUiThread(() -> start(new Intent(tel ? Intent.ACTION_DIAL : Intent.ACTION_VIEW, u), 0));
+            runOnUiThread(() -> start(new Intent(tel ? Intent.ACTION_DIAL : Intent.ACTION_VIEW, u)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), 0));
         }
 
         @JavascriptInterface
