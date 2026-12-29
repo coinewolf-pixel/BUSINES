@@ -595,7 +595,7 @@ VIEWS.settings=function(){
   var allowed=A&&A.notifyAllowed(), hours=[]; for(var h=7;h<22;h++) hours.push([h,h+":00"]);
   return head("Настройки","","",true)+
   '<div class="card set"><h3>Копия данных</h3><p>'+(at?'Последний файл сохранён '+esc(dateRu(at))+'. ':'')+'Сохраняйте копию раз в неделю. Если телефон потеряется, данные вернутся из файла.</p>'+
-    '<button class="btn block"'+act("backupSave")+'>Сохранить в файл</button>'+(A?'<button class="btn ghost block"'+act("backupShare")+'>Отправить себе (WhatsApp, почта)</button>':'')+'<button class="btn ghost block"'+act("backupOpen")+'>Вернуть данные из файла</button><button class="btn ghost block"'+act("backupText")+'>Вставить старую копию текстом</button></div>'+
+    '<button class="btn block"'+act("backupSave")+'>'+(A?'Сохранить в файл':'Показать текст копии')+'</button>'+(A?'<button class="btn ghost block"'+act("backupShare")+'>Отправить себе (WhatsApp, почта)</button>':'')+'<button class="btn ghost block"'+act("backupOpen")+'>Вернуть данные из файла</button><button class="btn ghost block"'+act("backupText")+'>Вставить старую копию текстом</button></div>'+
   (A?'<div class="card set"><h3>Напоминания о долгах</h3><p>'+(s.remind?(allowed?'Включены. Телефон напомнит в день оплаты и если срок прошёл.':'Телефон запретил уведомления. Разрешите их в настройках телефона.'):'Телефон сам напомнит в день оплаты и если срок прошёл.')+'</p>'+
     (s.remind&&allowed?select("Во сколько напоминать, примерно","s_hour",hours,s.remindHour||9):'')+'<button class="btn block '+(s.remind&&allowed?'ghost':'')+'"'+act(s.remind&&allowed?"remindOff":"remindOn")+'>'+(s.remind&&allowed?'Выключить':'Включить напоминания')+'</button></div>':'')+
   '<div class="card set"><h3>Вход по PIN-коду</h3><p>'+(getPin()?'Включён. Приложение спрашивает код при входе.':'Чтобы никто другой не увидел ваши записи.')+'</p>'+(getPin()?'<button class="btn ghost block"'+act("pinSet")+'>Сменить PIN</button><button class="btn ghost block"'+act("pinOff")+'>Выключить</button>':'<button class="btn block"'+act("pinSet")+'>Поставить PIN</button>')+'</div>'+
@@ -614,7 +614,7 @@ function restore(t){ var d; try{ d=JSON.parse(String(t).replace(/^\uFEFF/,"").tr
 window.onBackupFile=restore;
 window.onBackupError=function(){ toast("Не удалось прочитать файл"); };
 function backupSave(){ if(A){ A.saveFile(backupName(),backupText()); return; }
-  var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([backupText()],{type:"text/plain"})); a.download=backupName(); a.click(); backupSaved(true); }
+  openSheet('<h3>Копия данных</h3><p class="muted" style="margin:-6px 0 12px">Скопируйте весь текст и сохраните его.</p><div class="field"><textarea style="min-height:160px" readonly aria-label="Текст копии">'+esc(backupText())+'</textarea></div><button class="btn block" data-a="close">Готово</button>',function(s){ var t=s.querySelector("textarea"); t.focus(); t.select(); }); }
 function backupOpen(){ if(A){ A.openFile(); return; } var i=document.createElement("input"); i.type="file"; i.onchange=function(){ if(i.files[0]) i.files[0].text().then(restore,window.onBackupError); }; i.click(); }
 
 /* ----- напоминания ----- */
