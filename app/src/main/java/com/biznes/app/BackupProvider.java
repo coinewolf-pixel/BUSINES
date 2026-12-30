@@ -44,7 +44,8 @@ public class BackupProvider extends ContentProvider {
 
     @Override
     public String getType(Uri uri) {
-        return "text/plain";
+        return String.valueOf(uri.getLastPathSegment()).endsWith(".xlsx")
+                ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "text/plain";
     }
 
     @Override

@@ -177,6 +177,7 @@ input,select,textarea{font-family:inherit;font-size:16px}
 <div id="toast" class="toast" hidden></div>
 <style>.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:var(--text);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:80;box-shadow:var(--shadow);max-width:90vw}</style>
 
+<div id="cellbar" class="cellbar" hidden></div>
 <button id="fab" class="fab" data-a="talk" aria-label="Сказать голосом"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
 <div id="lock" class="lock" hidden></div>
 <style>
@@ -277,6 +278,47 @@ body{padding-bottom:calc(156px + env(safe-area-inset-bottom))!important}
 .did small{display:block;font-weight:500;color:var(--muted);font-size:13px;margin-top:2px}
 .seg button{font-size:12px;padding:10px 1px}
 .fab[hidden]{display:none}
+body.wide #app{max-width:1200px}
+.gtools{align-items:center;margin-bottom:12px;gap:0}
+.gtools>*+*{margin-left:8px}
+.gtools .search{flex:1;min-width:0}
+.gtools .btn{padding:12px 13px}
+.sheetgrid{overflow:auto;max-height:calc(100vh - 398px);border:1px solid var(--gl);border-radius:12px;background:var(--surface);--gl:#d3ddd8;overscroll-behavior-x:contain}
+.sheetgrid table{border-collapse:separate;border-spacing:0;font-size:13.5px;font-variant-numeric:tabular-nums;min-width:100%}
+.sheetgrid th,.sheetgrid td{border-right:1px solid var(--gl);border-bottom:1px solid var(--gl);padding:0 9px;height:44px;text-align:left;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;background:var(--surface)}
+.sheetgrid tr>*:last-child{border-right:none}
+.sheetgrid tbody tr:nth-child(even) td{background:var(--surface-2)}
+.sheetgrid thead th{position:sticky;top:0;z-index:3;height:42px;padding:0;background:var(--brand-strong);color:#fff;border-color:rgba(255,255,255,.18)}
+.sheetgrid thead button{width:100%;height:42px;padding:0 9px;text-align:inherit;font-weight:700;font-size:12.5px;color:#fff}
+.sheetgrid thead .n button{text-align:right}
+.sheetgrid .n{text-align:right}
+.sheetgrid .b{font-weight:800}
+.sheetgrid td.red,.sheetgrid td.green{font-weight:700}
+.sheetgrid .no{position:sticky;left:0;z-index:2;width:34px;min-width:34px;max-width:34px;padding:0;text-align:center;font-size:11.5px;font-weight:600;color:var(--muted);background:var(--brand-soft)}
+.sheetgrid .fix{position:sticky;left:34px;z-index:2;font-weight:700;max-width:128px;box-shadow:3px 0 6px -3px rgba(11,40,30,.22)}
+.sheetgrid thead .no,.sheetgrid thead .fix{z-index:4;background:var(--brand-strong)}
+.sheetgrid tfoot td,.sheetgrid tfoot th{position:sticky;bottom:0;z-index:3;background:var(--brand-soft);font-weight:800;border-bottom:none;border-top:1px solid var(--gl)}
+.sheetgrid tfoot .no,.sheetgrid tfoot .fix{z-index:4}
+.sheetgrid tr.fresh td{background:var(--ok-soft)!important}
+.sheetgrid td.on{box-shadow:inset 0 0 0 2.5px var(--brand)!important}
+.sheetgrid td.none{text-align:center;color:var(--muted);height:120px;white-space:normal;max-width:none}
+.sheetgrid tbody td{cursor:pointer}
+.cellbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--surface);border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -8px 30px rgba(11,40,30,.18);padding:12px 14px calc(14px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.cellbar[hidden]{display:none}
+.cb-top{display:flex;align-items:center}
+.cb-top b{font-size:16px;font-weight:800;margin-right:8px;white-space:nowrap}
+.cb-top .muted{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.cb-top .btn{padding:9px 12px;margin-left:8px}
+.cb-in{display:flex}
+.cb-in input{flex:1;min-width:0;padding:13px;border:2px solid var(--brand);border-radius:12px;background:var(--surface-2);color:var(--text);font-size:18px;font-weight:600}
+.cb-in .btn{margin-left:8px;padding:0 18px}
+.cellbar .chips .filter{padding:11px 15px;font-size:14px}
+body.editing .fab{display:none}
+body.editing .sheetgrid{max-height:calc(100vh - 410px);min-height:150px}
+@media (prefers-color-scheme:dark){.sheetgrid{--gl:#2b3a33}}
+@media (max-height:520px){.sheetgrid,body.editing .sheetgrid{max-height:70vh;min-height:130px}}
+.toast{bottom:auto!important;top:calc(84px + env(safe-area-inset-top))}
+@media (min-height:1000px){.sheetgrid{max-height:calc(100vh - 340px)}}
 .two>.field{flex:1;min-width:0}
 </style>
 
@@ -638,7 +680,7 @@ function expForm(e,car){ var n=!e; e=e||{carId:car,cat:expFilter!=="Все"&&exp
   },car?function(){carSheet(car);}:null); }
 
 /* ----- таблица: всё сразу и быстрое добавление ----- */
-var tab="all", qa={type:"job",kind:"Щебень",dir:"out",qty:""};
+var tab="work", qa={type:"job",kind:"Щебень",dir:"out",qty:""};
 var QA=[["job","Работа"],["exp","Расход"],["debt","Долг"],["pay","Оплата"],["inc","Доход"],["sal","Зарплата"]];
 function n0(v){ return v?new Intl.NumberFormat("ru-RU",{maximumFractionDigits:2}).format(r2(v)):"–"; }
 function tbl(title,heads,rows,foot,none){
@@ -796,7 +838,7 @@ window.appShow=function(ms){ if(ms>60000&&getPin()&&pinMode!=="enter") showLock(
 function client(id){ return byId(state.clients,id); }
 var ACT={
   close:closeSheet, go:function(v){ hideSheet(); nav(v); },
-  month:function(n){ if(view==="table"){ quickKeep(); qa.date=""; } month=shift(month,+n); render(true); }, setMonth:function(m){ month=m; render(); },
+  month:function(n){ if(view==="table"){ if(sel) closeCell(); quickKeep(); qa.date=""; } month=shift(month,+n); render(true); }, setMonth:function(m){ month=m; render(); },
   addClient:function(){ clientForm(); }, client:clientSheet, editClient:function(id){ clientForm(client(id)); },
   payment:function(id){ entryForm(id,"payment"); }, debt:function(id){ entryForm(id,"debt"); },
   entry:function(id,b){ var c=client(b.getAttribute("data-c")),k=b.getAttribute("data-k"), e=byId(k==="debt"?c.debts:c.payments,id), j=e&&e.jobId&&byId(state.jobs,e.jobId); if(j){ jobForm(j); return; } entryForm(c.id,k,byId(k==="debt"?c.debts:c.payments,id),b.hasAttribute("data-t")); },
@@ -1178,6 +1220,148 @@ Object.assign(ACT,{
   voiceStop:function(){ if(A) A.voiceStop(); }, voiceGo:function(){ var t=val("v_text"); if(voiceOn) stopVoice(); if(t) runVoice(t); else toast("Напишите фразу"); },
   voiceUndo:undoVoice, voiceSetup:function(){ A.voiceDownload(); }
 });
+/* ---------- таблица как в Excel: нажал на ячейку, поправил, дальше ---------- */
+var sel=null, draft=null, gq="", gsort={}; // sel: {id,k} выбранная ячейка, draft: новая строка, ещё не записанная
+function manName(id){ var w=id&&byId(state.workers,id); return w?w.name:""; }
+function carShort(id){ var c=id&&byId(state.cars,id); return c?c.name:""; }
+function opts(list,f,none){ return [["",none]].concat(list.map(f)); }
+function tidyClient(id){ // имя исправили: пустого клиента, созданного только что по ошибке, не оставляем
+  var c=byId(state.clients,id); if(c&&!c.debts.length&&!c.payments.length&&!c.phone&&!c.note&&!c.due&&!state.jobs.some(function(j){return j.clientId===id;})&&Date.now()-parseInt(id.slice(0,8),36)<6e5) state.clients=state.clients.filter(function(x){return x!==c;}); }
+var DATE={k:"date",t:"Дата",e:"date",w:74}, NOTE={k:"note",t:"Заметка",e:"text",w:130};
+var GRID={
+  work:{title:"Работа", add:"who", none:"За этот месяц работы нет",
+    cols:function(){ return [{k:"who",t:"Кому, у кого",e:"who",w:118},DATE,{k:"kind",t:"Что",e:"pick",w:92,o:kinds().map(function(k){return [k,kindName(k)];})},{k:"out",t:"Дали",e:"num",w:58,sum:1},{k:"in",t:"Взяли",e:"num",w:60,sum:1},{k:"price",t:"Цена",e:"num",w:86,sum:1},{k:"pay",t:"Кто платит",e:"pick",w:112,o:PAYS},
+      {k:"man",t:"Возил",e:"pick",w:104,o:opts(state.workers.filter(function(w){return w.active;}),function(w){return [w.id,w.name];},"Не указан")},{k:"car",t:"Машина",e:"pick",w:104,o:opts(state.cars,function(c){return [c.id,c.name];},"Не указана")},NOTE]; },
+    rows:function(){ return state.jobs.filter(inMonth(month)); },
+    get:function(j,k){ return k==="who"?jobWho(j):k==="out"?(j.dir==="out"?j.qty:""):k==="in"?(j.dir==="in"?j.qty:""):k==="man"?j.workerId||"":k==="car"?j.carId||"":k==="price"?j.price||"":j[k]; },
+    cls:function(j,k){ return k==="price"?(j.pay==="debt"?"red":j.pay==="paid"?"green":""):k==="out"||k==="in"?"b":""; },
+    fresh:function(){ var l=state.jobs[0]; return {date:defDate(),kind:l?l.kind:"Щебень",dir:"out",qty:1,price:0,pay:"debt",who:""}; },
+    set:function(j,k,v,isNew){ var o={}, old=j.clientId;
+      if(k==="out"||k==="in"){ if(!v) return "Сколько контейнеров?"; o.qty=v; o.dir=k; if(j.dir!==k&&!num(j.price)) o.pay=defaultPay(j.kind,k); }
+      else if(k==="man") o.workerId=v; else if(k==="car") o.carId=v; else if(k==="kind"){ o.kind=v; if(isNew&&v==="Мусор") o.dir="in"; if(!num(j.price)) o.pay=defaultPay(v,o.dir||j.dir); }
+      else if(k==="who"){ if(!v&&j.pay!=="exp") return "Напишите имя"; var c=j.pay==="exp"?state.clients.find(function(x){return x.name.toLowerCase()===v.toLowerCase();}):getClient(v); o.who=v; o.clientId=c?c.id:""; }
+      else if(k==="pay"){ o.pay=v; if(v!=="exp"&&!j.clientId){ if(!jobWho(j)) return "Сначала напишите имя"; o.clientId=getClient(jobWho(j)).id; } }
+      else if(k==="date"&&!v) return "Укажите дату"; else o[k]=v;
+      if(isNew){ Object.assign(j,o); return ""; }
+      if(!putJob(j,o)) return PAIDMSG; if(old&&old!==j.clientId) tidyClient(old); return ""; },
+    ready:function(j){ return j.who||j.pay==="exp"; }, make:function(j){ return putJob(null,j); }, del:dropJob, name:function(j){ return jobLabel(j)+(jobWho(j)?", "+jobWho(j):""); } },
+  money:{title:"Долги, оплаты", add:"who", none:"За этот месяц долгов и оплат нет",
+    cols:function(){ return [{k:"who",t:"Клиент",e:"who",w:118},DATE,{k:"debt",t:"Взял в долг",e:"num",w:92,sum:1},{k:"pay",t:"Отдал",e:"num",w:92,sum:1},NOTE]; },
+    rows:function(){ var l=[]; state.clients.forEach(function(c){ c.debts.forEach(function(d){l.push({id:d.id,x:d,c:c,d:1});}); c.payments.forEach(function(d){l.push({id:d.id,x:d,c:c});}); }); return l.filter(function(r){return monthKey(r.x.date)===month;}); },
+    get:function(r,k){ return k==="who"?(r.c?r.c.name:r.who||""):k==="debt"?(r.d?r.x.amount:""):k==="pay"?(r.d?"":r.x.amount||""):r.x[k]||""; },
+    cls:function(r,k){ return k==="debt"?"red":k==="pay"?"green":""; }, lock:function(r){ return r.x.jobId; },
+    fresh:function(){ return {x:{date:defDate(),amount:"",note:""},d:1,who:""}; },
+    set:function(r,k,v,isNew){ var c=r.c, x=r.x;
+      if(k==="date"){ if(!v) return "Укажите дату"; x.date=v; return ""; } if(k==="note"){ x.note=v; return ""; }
+      if(isNew){ if(k==="who"){ if(!v) return "Напишите имя"; r.who=v; } else { if(!v) return "Введите сумму"; r.d=k==="debt"?1:0; x.amount=v; } return ""; }
+      if(k==="who"){ if(!v) return "Напишите имя"; if(v.toLowerCase()===c.name.toLowerCase()) return ""; var to=state.clients.find(function(z){return z.name.toLowerCase()===v.toLowerCase();});
+        if(r.d?r2(num(c.debt)-num(x.amount))<num(c.paid):!to||num(x.amount)>remain(to)) return r.d?"У клиента уже есть оплата по этому долгу":to?to.name+" должен меньше":"Такого клиента нет";
+        to=to||getClient(v); var key=r.d?"debts":"payments"; c[key]=c[key].filter(function(y){return y!==x;}); to[key].push(x); recount(c); recount(to); tidyClient(c.id); return ""; }
+      if((k==="debt")!==!!r.d) return "Чтобы поменять долг на оплату, удалите строку и запишите заново"; if(!v) return "Введите сумму";
+      if(r.d?r2(num(c.debt)-num(x.amount)+v)<num(c.paid):r2(num(c.paid)-num(x.amount)+v)>num(c.debt)) return r.d?"Долг меньше, чем уже оплачено":"Больше, чем должен "+c.name; x.amount=v; return ""; },
+    ready:function(r){ return r.who&&num(r.x.amount)>0; },
+    make:function(r){ var c=state.clients.find(function(z){return z.name.toLowerCase()===r.who.toLowerCase();}); if(!r.d){ if(!c){ toast("Клиента «"+r.who+"» нет, оплату записать некуда"); return null; } if(num(r.x.amount)>remain(c)){ toast("Больше остатка: "+fmt(remain(c))); return null; } }
+      c=c||getClient(r.who); r.x.id=uid(); (r.d?c.debts:c.payments).push(r.x); recount(c); return {id:r.x.id}; },
+    del:function(r){ return removeEntry({t:r.d?"debt":"pay",x:r.x,c:r.c}); }, name:function(r){ return (r.d?"Долг ":"Оплата ")+r.c.name+", "+fmt(r.x.amount); } },
+  exp:{title:"Расходы", add:"amount", none:"За этот месяц расходов нет",
+    cols:function(){ return [{k:"cat",t:"На что",e:"pick",w:104,o:CATS.filter(function(c){return c!=="Зарплата";}).map(function(c){return [c,c];})},DATE,{k:"amount",t:"Сумма",e:"num",w:92,sum:1},{k:"car",t:"Машина",e:"pick",w:104,o:opts(state.cars,function(c){return [c.id,c.name];},"Не указана")},NOTE]; },
+    rows:function(){ return spent(month); }, get:function(e,k){ return k==="car"?e.carId||"":e[k]||""; }, cls:function(e,k){ return k==="amount"?"b":""; }, lock:function(e,k){ return e.jobId||(e.workerId&&(k==="cat"||k==="car"||k==="note")); },
+    fresh:function(){ return {cat:"Прочее",date:defDate(),amount:"",note:"",carId:""}; },
+    set:function(e,k,v){ if(k==="amount"&&!v) return "Введите сумму"; if(k==="date"&&!v) return "Укажите дату"; e[k==="car"?"carId":k]=v; return ""; },
+    ready:function(e){ return num(e.amount)>0; }, make:function(e){ e.id=uid(); state.expenses.unshift(e); return e; }, del:function(e){ state.expenses=state.expenses.filter(function(x){return x!==e;}); return true; }, name:function(e){ return e.cat+", "+fmt(e.amount); } },
+  people:{title:"Клиенты", add:"name", all:true, none:"Клиентов пока нет",
+    cols:function(){ return [{k:"name",t:"Клиент",e:"text",w:118},{k:"phone",t:"Телефон",e:"tel",w:112},{k:"debt",t:"Взял",w:92,sum:1},{k:"paid",t:"Отдал",w:92,sum:1},{k:"left",t:"Должен",w:92,sum:1},{k:"due",t:"Срок",e:"date",w:74},{k:"box",t:"Стоит конт.",w:84,sum:1},NOTE]; },
+    rows:function(){ return state.clients; }, get:function(c,k){ return k==="left"?remain(c)||"":k==="box"?standing(c.id)||"":c[k]||""; }, cls:function(c,k){ return k==="left"?"red b":k==="due"&&remain(c)>0&&c.due&&c.due<todayISO()?"red":""; }, lock:function(c,k){ return k==="debt"||k==="paid"||k==="left"||k==="box"; },
+    fresh:function(){ return {name:"",phone:"",due:"",note:"",debts:[],payments:[]}; }, set:function(c,k,v){ if(k==="name"){ if(!v) return "Напишите имя"; if(state.clients.some(function(x){return x!==c&&x.name.toLowerCase()===v.toLowerCase();})) return "Такой клиент уже есть"; } c[k]=v; return ""; },
+    ready:function(c){ return c.name; }, make:function(c){ c.id=uid(); recount(c); state.clients.unshift(c); return c; }, open:function(c){ clientSheet(c.id); } }
+};
+function gridOn(){ return view==="table"&&GRID[tab]; }
+function gval(col,v){ if(v===""||v==null) return ""; return col.e==="date"?shortD(v):col.e==="pick"?((col.o.find(function(o){return o[0]===v;})||[0,col.k==="man"?manName(v):col.k==="car"?carShort(v):v])[1]):typeof v==="number"?n0(v):String(v); }
+function gridRows(g,cols){ var q=gq.trim().toLowerCase(), l=g.rows().filter(function(r){ return !q||cols.some(function(c){return gval(c,g.get(r,c.k)).toLowerCase().indexOf(q)>=0;}); });
+  var s=gsort[tab]||(g.all?null:{k:"date",d:-1}); if(!s) return l; var col=cols.find(function(c){return c.k===s.k;})||cols[0];
+  return l.map(function(r,i){return [r,i];}).sort(function(a,b){ var x=g.get(a[0],s.k), y=g.get(b[0],s.k); if(col.e==="pick"){ x=gval(col,x); y=gval(col,y); } if(x===""||y==="") return x===y?a[1]-b[1]:x===""?1:-1; return (typeof x==="number"&&typeof y==="number"?x-y:String(x).localeCompare(String(y),"ru"))*s.d||a[1]-b[1]; }).map(function(x){return x[0];}); }
+function gridHtml(){ var g=GRID[tab], cols=g.cols(), l=gridRows(g,cols), s=gsort[tab]||(g.all?{}:{k:"date",d:-1});
+  function row(r,n,isNew){ var id=isNew?"new":r.id; return '<tr class="'+(isNew?"fresh":"")+'"><th scope="row" class="no">'+n+'</th>'+cols.map(function(c,i){ var v=g.get(r,c.k), on=sel&&sel.id===id&&sel.k===c.k;
+      return '<td tabindex="0" role="button" class="'+(i?"":"fix ")+(c.e==="num"||c.sum?"n ":"")+(g.cls?g.cls(r,c.k)+" ":"")+(on?"on":"")+'"'+act("cell",id,' data-k="'+c.k+'"')+'>'+esc(gval(c,v))+'</td>'; }).join("")+'</tr>'; }
+  return '<div class="row gtools"><input class="search" id="g_q" style="margin:0" aria-label="Поиск в таблице" placeholder="Поиск" value="'+esc(gq)+'"><button class="btn ghost"'+act("excel")+'>Excel</button><button class="btn"'+act("newRow")+'>'+ic("plus")+'Строка</button></div>'+
+    '<div class="sheetgrid" id="g_wrap"><table><thead><tr><th class="no"></th>'+cols.map(function(c,i){ return '<th scope="col" class="'+(i?"":"fix")+(c.sum?" n":"")+'" style="min-width:'+c.w+'px"><button'+act("sortBy",c.k)+'>'+c.t+(s.k===c.k?(s.d>0?" ▲":" ▼"):"")+'</button></th>'; }).join("")+'</tr></thead><tbody>'+
+    (draft?row(draft,"+",true):"")+l.map(function(r,i){return row(r,i+1);}).join("")+(l.length||draft?"":'<tr><td class="none" colspan="'+(cols.length+1)+'">'+(gq?"Ничего не найдено":g.none+". Нажмите «Строка»")+'</td></tr>')+
+    '</tbody><tfoot><tr><th class="no"></th>'+cols.map(function(c,i){ return '<td class="'+(i?"":"fix ")+(c.sum?"n":"")+'">'+(i?c.sum?n0(sum(l,function(r){return g.get(r,c.k);})):"":"Всего "+l.length)+'</td>'; }).join("")+'</tr></tfoot></table></div>'; }
+function drawGrid(){ var w=document.getElementById("g_wrap"), x=w?w.scrollLeft:0, y=w?w.scrollTop:0; render(true); w=document.getElementById("g_wrap"); if(!w) return; w.scrollLeft=x; w.scrollTop=y;
+  var c=w.querySelector("td.on"); if(!c) return; var fix=w.querySelector("th.fix").getBoundingClientRect().right, r=c.getBoundingClientRect(), b=w.getBoundingClientRect(), h=w.querySelector("thead").offsetHeight, f=w.querySelector("tfoot").offsetHeight;
+  if(!c.classList.contains("fix")){ if(r.left<fix) w.scrollLeft-=fix-r.left+8; else if(r.right>b.right) w.scrollLeft+=r.right-b.right+8; } if(r.top<b.top+h) w.scrollTop-=b.top+h-r.top; else if(r.bottom>b.bottom-f) w.scrollTop+=r.bottom-b.bottom+f; }
+function gridRow(){ return !sel?null:sel.id==="new"?draft:GRID[tab].rows().find(function(r){return r.id===sel.id;}); }
+function closeCell(){ sel=null; draft=null; var b=document.getElementById("cellbar"); if(b){ b.hidden=true; b.innerHTML=""; } document.body.classList.remove("editing"); }
+
+/* Панель правки внизу экрана */
+function openCell(id,k,focus){ var g=GRID[tab], r; if(id!=="new"&&draft) draft=null; sel={id:id,k:k,fresh:id==="new"||!!(sel&&sel.id===id&&sel.fresh)}; r=gridRow(); if(!r){ closeCell(); drawGrid(); return; }
+  if(g.lock&&g.lock(r,k)){ closeCell(); drawGrid(); if(g.open) g.open(r); else { var jid=r.jobId||(r.x&&r.x.jobId), j=jid&&byId(state.jobs,jid); if(j) jobForm(j); else expForm(r); } return; }
+  drawGrid(); var cols=g.cols(), c=cols.find(function(x){return x.k===k;}), v=g.get(r,k), last=!nextCol(g,r,k), bar=document.getElementById("cellbar"), first=cols[0];
+  var input=c.e==="pick"?"":'<input id="c_in" autocomplete="off" '+(c.e==="date"?'type="date"':c.e==="num"?'inputmode="decimal" placeholder="0"':c.e==="tel"?'inputmode="tel"':'')+' aria-label="'+c.t+'" value="'+esc(c.e==="num"?String(v).replace(".",","):v)+'">';
+  bar.innerHTML='<div class="cb-top"><b>'+c.t+'</b><span class="muted">'+esc(id==="new"?"новая строка":k===first.k?"":gval(first,g.get(r,first.k)))+'</span>'+(g.del&&id!=="new"?iconBtn("delRow",id,"del","Удалить строку"):'')+'<button class="btn ghost"'+act("cellClose")+'>Закрыть</button></div>'+
+    '<div class="chips" id="c_chips">'+cellChips(c,v)+'</div>'+(input?'<div class="cb-in">'+input+'<button class="btn"'+act("cellOk")+'>'+(last?"Готово":"Дальше")+'</button></div>':'');
+  bar.hidden=false; document.body.classList.add("editing");
+  var i=document.getElementById("c_in"); if(i){ i.onkeydown=function(e){ if(e.key==="Enter"){ e.preventDefault(); ACT.cellOk(); } if(e.key==="Escape"){ closeCell(); drawGrid(); } }; if(c.e==="who") i.oninput=function(){ document.getElementById("c_chips").innerHTML=cellChips(c,i.value); }; if(focus!==false&&c.e!=="date"){ i.focus(); if(c.e==="num") i.select(); } } }
+function cellChips(c,v){ var l=[]; if(c.e==="pick") l=c.o; else if(c.e==="who"){ var q=String(v).trim().toLowerCase(), exact=state.clients.some(function(x){return x.name.toLowerCase()===q;}); l=state.clients.filter(function(x){return !q||exact||x.name.toLowerCase().indexOf(q)>=0;}).slice(0,15).map(function(x){return [x.name,x.name];}); } else if(c.e==="date") l=[[todayISO(),"Сегодня"],[shiftDay(todayISO(),-1),"Вчера"]]; else if(c.e==="num"&&(c.k==="out"||c.k==="in")) l=[1,2,3,4,5,6].map(function(n){return [n,n];});
+  return l.map(function(o){return '<button class="filter'+(String(o[0])===String(v)?' active':'')+'"'+act("cellPick",o[0])+'>'+esc(o[1])+'</button>';}).join(""); }
+function nextCol(g,r,k){ var cols=g.cols(), i=cols.findIndex(function(c){return c.k===k;}); for(i++;i<cols.length;i++){ var c=cols[i]; if(!c.e||(g.lock&&g.lock(r,c.k))) continue; if(tab==="work"&&(c.k==="out"||c.k==="in")&&r.dir!==c.k) continue; if(tab==="money"&&(sel.id!=="new")&&(c.k==="debt")!==!!r.d&&(c.k==="debt"||c.k==="pay")) continue; if(tab==="money"&&c.k==="pay"&&sel.id==="new"&&num(r.x.amount)) continue; if(c.k==="date"&&sel.fresh) continue; if(c.e==="pick"&&c.o.length<2) continue; return c.k; } return ""; }
+function putCell(v){ var g=GRID[tab], r=gridRow(), k=sel.k, isNew=sel.id==="new", col=g.cols().find(function(c){return c.k===k;}); if(!r) return;
+  if(col.e==="num"){ if(typeof v!=="number") v=money(v); if(v===null){ toast("Нужно число"); return; } }
+  if(isNew&&tab==="money"&&k==="debt"&&!v){ openCell("new","pay"); return; } // пусто в «Взял»: значит, это оплата
+  var e=g.set(r,k,v,isNew); if(e){ toast(e); return; }
+  if(isNew&&g.ready(r)){ var x=g.make(r); if(!x) return; draft=null; sel={id:x.id,k:k,fresh:true}; }
+  if(!(draft)) save(); if(r.date||r.x&&r.x.date){ var d=r.date||r.x.date; if(monthKey(d)!==month&&!g.all) month=monthKey(d); }
+  var n=nextCol(g,gridRow()||r,k); if(n) openCell(sel.id,n); else { closeCell(); drawGrid(); toast("Сохранено"); } }
+(function(){ var old=VIEWS.table, r0=render, n0_=nav, h0=ACT.go;
+  VIEWS.table=function(){ var tabs='<div class="filters">'+[["work","Работа"],["money","Долги, оплаты"],["exp","Расходы"],["people","Клиенты"],["cars","Машины"],["men","Работники"],["all","Всё вместе"]].map(function(f){return '<button class="filter'+(f[0]===tab?' active':'')+'"'+act("tab",f[0])+'>'+f[1]+'</button>';}).join("")+'</div>';
+    if(tab==="all") return tabs+old(); return tabs+(tab==="people"?"":monthBar())+(GRID[tab]?gridHtml():TAB[tab]()); };
+  render=function(keep){ if(!gridOn()&&sel) closeCell(); document.body.classList.toggle("wide",view==="table"); r0(keep); var q=document.getElementById("g_q"); if(q) q.oninput=function(){ gq=q.value; if(sel) closeCell(); drawGrid(); var n=document.getElementById("g_q"); n.focus(); n.setSelectionRange(n.value.length,n.value.length); }; var t=document.querySelector("#app>.filters"), on=t&&view==="table"&&t.querySelector(".active"); if(on) t.scrollLeft=Math.max(0,on.offsetLeft-t.offsetLeft-60); };
+  var back=window.appBack; window.appBack=function(){ if(sel&&scrim.hidden&&!pinMode){ closeCell(); drawGrid(); return true; } return back(); };
+})();
+Object.assign(ACT,{
+  cell:function(id,b){ openCell(id,b.getAttribute("data-k")); }, cellOk:function(){ putCell(document.getElementById("c_in").value.trim()); }, cellPick:function(v){ putCell(tab==="work"&&(sel.k==="out"||sel.k==="in")?+v:v); }, cellClose:function(){ closeCell(); drawGrid(); },
+  newRow:function(){ var g=GRID[tab]; closeCell(); gq=""; draft=g.fresh(); var w=document.getElementById("g_wrap"); if(w){ w.scrollTop=0; w.scrollLeft=0; } openCell("new",g.add); },
+  delRow:function(id){ var g=GRID[tab], r=gridRow(); confirmSheet("Удалить: "+g.name(r)+"?",function(){ if(g.del(r)){ closeCell(); done("Удалено"); } }); },
+  sortBy:function(k){ var s=gsort[tab]; gsort[tab]=s&&s.k===k?(s.d>0?{k:k,d:-1}:null):{k:k,d:1}; if(sel) closeCell(); drawGrid(); },
+  tab:function(t){ quickKeep(); closeCell(); gq=""; tab=t; render(true); }, excel:function(){ excelSheet(); }
+});
+/* ---------- настоящий файл Excel (.xlsx) ---------- */
+function xmlEsc(s){ return String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,"").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];}); }
+function zip(files){ var T=[],n,c,k,e=new TextEncoder(),out=[],dir=[],at=0; for(n=0;n<256;n++){ c=n; for(k=0;k<8;k++) c=c&1?0xedb88320^(c>>>1):c>>>1; T[n]=c>>>0; }
+  function le(v,b){ var a=[]; for(var i=0;i<b;i++) a.push((v>>>(8*i))&255); return a; }
+  files.forEach(function(f){ var nm=e.encode(f[0]), d=e.encode(f[1]), c=0xffffffff; for(var i=0;i<d.length;i++) c=T[(c^d[i])&255]^(c>>>8); c=(c^0xffffffff)>>>0;
+    var h=[].concat(le(20,2),le(0x800,2),le(0,2),le(0,2),le(0x21,2),le(c,4),le(d.length,4),le(d.length,4),le(nm.length,2),le(0,2)); out.push(new Uint8Array([80,75,3,4].concat(h)),nm,d);
+    dir.push(new Uint8Array([80,75,1,2,20,0].concat(h,le(0,2),le(0,2),le(0,2),le(0,4),le(at,4))),nm); at+=30+nm.length+d.length; });
+  var size=dir.reduce(function(s,a){return s+a.length;},0), all=out.concat(dir,[new Uint8Array([80,75,5,6,0,0,0,0].concat(le(files.length,2),le(files.length,2),le(size,4),le(at,4),[0,0]))]), res=new Uint8Array(all.reduce(function(s,a){return s+a.length;},0)), p=0; all.forEach(function(a){res.set(a,p);p+=a.length;}); return res; }
+function colName(i){ return i<26?String.fromCharCode(65+i):"A"+String.fromCharCode(39+i); }
+/* sheets: [{name, cols:[{t,w,type}], rows:[[...]]}], type: d дата, n число */
+function xlsx(sheets){ var ns='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', R="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  function cell(v,c,ref,st){ if(v===""||v==null) return '<c r="'+ref+'" s="'+st+'"/>'; if(c.type==="d"){ var d=v.split("-"); return '<c r="'+ref+'" s="'+(st===2?5:3)+'"><v>'+(Date.UTC(+d[0],d[1]-1,+d[2])/864e5+25569)+'</v></c>'; } return typeof v==="number"?'<c r="'+ref+'" s="'+(st===2?(v%1?7:4):st)+'"><v>'+v+'</v></c>':'<c r="'+ref+'" s="'+st+'" t="inlineStr"><is><t xml:space="preserve">'+xmlEsc(v)+'</t></is></c>'; }
+  var files=[["[Content_Types].xml",H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map(function(s,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';}).join("")+'</Types>'],
+    ["_rels/.rels",H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+R+'/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ["xl/workbook.xml",H+'<workbook '+ns+' xmlns:r="'+R+'"><sheets>'+sheets.map(function(s,i){return '<sheet name="'+xmlEsc(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>';}).join("")+'</sheets></workbook>'],
+    ["xl/_rels/workbook.xml.rels",H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map(function(s,i){return '<Relationship Id="rId'+(i+1)+'" Type="'+R+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>';}).join("")+'<Relationship Id="rId99" Type="'+R+'/styles" Target="styles.xml"/></Relationships>'],
+    ["xl/styles.xml",H+'<styleSheet '+ns+'><numFmts count="1"><numFmt numFmtId="164" formatCode="dd\\.mm\\.yyyy"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F5A46"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE2EFE9"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FFD5DED9"/></left><right style="thin"><color rgb="FFD5DED9"/></right><top style="thin"><color rgb="FFD5DED9"/></top><bottom style="thin"><color rgb="FFD5DED9"/></bottom></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="8"><xf/><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf borderId="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="164" borderId="1" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="3" borderId="1" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"/></xf><xf numFmtId="164" borderId="1" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top"/></xf><xf numFmtId="3" fontId="2" fillId="3" borderId="1" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="4" borderId="1" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>']];
+  sheets.forEach(function(s,i){ var L=s.rows.length+1, last=colName(s.cols.length-1);
+    files.push(["xl/worksheets/sheet"+(i+1)+".xml",H+'<worksheet '+ns+'><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+s.cols.map(function(c,k){return '<col min="'+(k+1)+'" max="'+(k+1)+'" width="'+c.w+'" customWidth="1"/>';}).join("")+'</cols><sheetData><row r="1" ht="22" customHeight="1">'+s.cols.map(function(c,k){return cell(c.t,{},colName(k)+1,1);}).join("")+'</row>'+
+      s.rows.map(function(r,n){return '<row r="'+(n+2)+'">'+r.map(function(v,k){return cell(v,s.cols[k],colName(k)+(n+2),2);}).join("")+'</row>';}).join("")+
+      (s.rows.length?'<row r="'+(L+1)+'">'+s.cols.map(function(c,k){ var ref=colName(k)+(L+1); return c.type==="n"?'<c r="'+ref+'" s="6"><f>SUM('+colName(k)+'2:'+colName(k)+L+')</f><v>'+sum(s.rows,function(r){return r[k];})+'</v></c>':cell(k?"":"Всего",{},ref,6); }).join("")+'</row>':'')+'</sheetData>'+(s.rows.length?'<autoFilter ref="A1:'+last+L+'"/>':'')+'<pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>']); });
+  return zip(files); }
+function excelData(all){ var keep=tab, km=month, res=[], months=[month];
+  function byDate(a,b){ return (a||"").localeCompare(b||""); }
+  ["work","money","exp","people"].forEach(function(t){ var g=GRID[t], cols=g.cols(), l;
+    if(all&&t==="work") l=state.jobs.slice(); else if(all&&t==="exp") l=state.expenses.slice(); else if(all&&t==="money"){ l=[]; state.clients.forEach(function(c){ c.debts.forEach(function(d){l.push({x:d,c:c,d:1});}); c.payments.forEach(function(d){l.push({x:d,c:c});}); }); } else l=g.rows().slice();
+    if(!g.all) l.sort(function(a,b){return byDate(g.get(a,"date"),g.get(b,"date"));});
+    res.push({name:g.title,cols:cols.map(function(c){return {t:c.t,w:Math.max(11,Math.round(c.w/6)),type:c.e==="date"?"d":c.sum?"n":""};}),rows:l.map(function(r){return cols.map(function(c){ var v=g.get(r,c.k); return c.sum?(v===""?"":r2(v)):c.e==="date"?v:gval(c,v); });})}); });
+  var T=function(t,w,k){return {t:t,w:w,type:k||""};};
+  res.push({name:"Машины "+month,cols:[T("Машина",20),T("Номер",14),T("Доход",14,"n"),T("Расход",14,"n"),T("Итог",14,"n")],rows:state.cars.map(function(c){var s=carStat(c,month);return [c.name,c.plate||"",s.got,s.out,s.net];})});
+  res.push({name:"Работники "+month,cols:[T("Имя",20),T("Должность",16),T("Оклад",14,"n"),T("Выдано",14,"n"),T("Штрафы",14,"n"),T("Осталось",14,"n"),T("Контейнеров",14,"n")],rows:state.workers.map(function(w){var p=pay(w,month);return [w.name,w.position||"",p.salary,p.paid,p.fines,p.left,sum(jobsOf("workerId",w.id),function(j){return j.qty;})];})});
+  return xlsx(res); }
+function b64(u){ var s=""; for(var i=0;i<u.length;i+=8192) s+=String.fromCharCode.apply(null,u.subarray(i,i+8192)); return btoa(s); }
+function excelSheet(){ closeCell(); if(!A){ toast("Файл Excel сохраняется в приложении на телефоне"); drawGrid(); return; }
+  openSheet('<h3>Файл Excel</h3>'+select("За какое время","x_all",[["",monthRu(month)],["1","За всё время"]],"")+'<p class="muted" style="font-size:13px;margin:0 0 12px">Работа, долги и оплаты, расходы, клиенты, машины и работники на отдельных листах. Машины и работники всегда за месяц: '+monthRu(month).toLowerCase()+'.</p><button class="btn block" data-n="1">Отправить (WhatsApp, почта)</button><button class="btn ghost block" style="margin-top:10px" data-n="0">Сохранить в телефон</button><button class="btn ghost block" style="margin-top:10px" data-a="close">Закрыть</button>',function(s){
+    s.querySelectorAll("[data-n]").forEach(function(b){ b.onclick=function(){ var all=val("x_all"), d=b64(excelData(all)), n="Moy-biznes-"+(all?"vse-"+todayISO():month)+".xlsx"; hideSheet(); if(b.getAttribute("data-n")==="1") A.shareExcel(n,d); else A.saveExcel(n,d); }; }); }); }
+window.onExcelSaved=function(ok){ toast(ok?"Файл Excel сохранён":"Файл не сохранён"); };
 
 /* ---------- запуск ---------- */
 load(); if(getPin()) showLock("enter","Введите PIN"); render(); syncReminders(); if(A){ A.setPrivate(!!getPin()); A.voiceCheck(); }

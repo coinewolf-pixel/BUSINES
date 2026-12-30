@@ -37,6 +37,7 @@ public class MainActivity extends Activity {
     private static final int MAX_FILE = 20 * 1024 * 1024;
 
     private WebView web;
+    private String savedCallback = "onBackupSaved";
     private long stoppedAt;
     private Voice voice;
     private java.util.ArrayList<String> voiceNames;
@@ -122,9 +123,9 @@ public class MainActivity extends Activity {
         return new File(getCacheDir(), "backup.txt");
     }
 
-    private void writeBackup(String text) throws IOException {
+    private void writeBackup(byte[] data) throws IOException {
         try (OutputStream o = new FileOutputStream(backup())) {
-            o.write(text.getBytes(StandardCharsets.UTF_8));
+            o.write(data);
         }
     }
 
@@ -152,7 +153,7 @@ public class MainActivity extends Activity {
                 ok = true;
             } catch (Exception ignored) {
             }
-            js("onBackupSaved(" + ok + ")");
+            js(savedCallback + "(" + ok + ")");
         } else if (code == OPEN && result == RESULT_OK && uri != null) {
             try (InputStream in = getContentResolver().openInputStream(uri)) {
                 js("onBackupFile(" + JSONObject.quote(new String(read(in), StandardCharsets.UTF_8)) + ")");
@@ -182,35 +183,48 @@ public class MainActivity extends Activity {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), 0));
         }
 
-        @JavascriptInterface
-        public void saveFile(String name, String text) {
+        private static final String XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+        private void put(String name, byte[] data, String type, String callback, boolean share) {
             runOnUiThread(() -> {
                 try {
-                    writeBackup(text);
+                    writeBackup(data);
                 } catch (IOException e) {
-                    js("onBackupSaved(false)");
+                    js(callback + "(false)");
                     return;
                 }
-                start(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                        .setType("text/plain").putExtra(Intent.EXTRA_TITLE, name), SAVE);
+                if (!share) {
+                    savedCallback = callback;
+                    start(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                            .setType(type).putExtra(Intent.EXTRA_TITLE, name), SAVE);
+                    return;
+                }
+                Uri u = new Uri.Builder().scheme("content").authority(getPackageName() + ".backup").appendPath(name).build();
+                Intent send = new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, u)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                send.setClipData(android.content.ClipData.newRawUri(name, u));
+                start(Intent.createChooser(send, "Куда отправить"), 0);
             });
         }
 
         @JavascriptInterface
+        public void saveFile(String name, String text) {
+            put(name, text.getBytes(StandardCharsets.UTF_8), "text/plain", "onBackupSaved", false);
+        }
+
+        @JavascriptInterface
         public void shareFile(String name, String text) {
-            runOnUiThread(() -> {
-                try {
-                    writeBackup(text);
-                } catch (IOException e) {
-                    js("onBackupSaved(false)");
-                    return;
-                }
-                Uri u = new Uri.Builder().scheme("content").authority(getPackageName() + ".backup").appendPath(name).build();
-                Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, u)
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                send.setClipData(android.content.ClipData.newRawUri(name, u));
-                start(Intent.createChooser(send, "Куда отправить копию"), 0);
-            });
+            put(name, text.getBytes(StandardCharsets.UTF_8), "text/plain", "onBackupSaved", true);
+        }
+
+        @JavascriptInterface
+        public void saveExcel(String name, String base64) {
+            put(name, android.util.Base64.decode(base64, android.util.Base64.DEFAULT), XLSX, "onExcelSaved", false);
+        }
+
+        @JavascriptInterface
+        public void shareExcel(String name, String base64) {
+            put(name, android.util.Base64.decode(base64, android.util.Base64.DEFAULT), XLSX, "onExcelSaved", true);
         }
 
         @JavascriptInterface
