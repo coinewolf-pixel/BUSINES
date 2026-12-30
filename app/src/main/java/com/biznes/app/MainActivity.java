@@ -94,6 +94,7 @@ public class MainActivity extends Activity {
     protected void onStart() {
         super.onStart();
         if (stoppedAt > 0) {
+            voice.check(); // язык мог скачаться, пока приложение было свёрнуто
             js("window.appShow&&appShow(" + (android.os.SystemClock.elapsedRealtime() - stoppedAt) + ")");
         }
     }

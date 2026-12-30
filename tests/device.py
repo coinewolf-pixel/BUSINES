@@ -3,16 +3,18 @@ import json, re, subprocess, sys, time, urllib.request
 import websocket
 P = "com.goldstore.biznes"; bad = []; api = sys.argv[1]; new = int(api) >= 33
 def sh(c, t=60): return subprocess.run(["adb", "shell", c], capture_output=True, text=True, timeout=t).stdout
-def shot(n): open(f"out/{api}-{n}.png", "wb").write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
+def shot(n):
+    print("  ..", n, time.strftime("%X"), flush=True)
+    open(f"out/{api}-{n}.png", "wb").write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
 def ok(n, c, info=""):
     print("OK  " if c else "FAIL", n, "" if c else info, flush=True)
     if not c: bad.append(n); shot("fail-%d" % len(bad))
 def launch(): sh(f"am start -W -n {P}/com.biznes.app.MainActivity"); time.sleep(4)
 def ev(js):
-    for i in range(20):
+    for i in range(8):
         try: return ev1(js)
         except (OSError, IndexError, subprocess.CalledProcessError, websocket.WebSocketException):
-            if i == 19: raise
+            if i == 7: raise
             time.sleep(3)
 def ev1(js):
     pid = sh(f"pidof {P}").strip()
