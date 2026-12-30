@@ -64,14 +64,14 @@ input,select,textarea{font-family:inherit;font-size:16px}
   <div class="nav-inner app">
     <button class="nav-btn" data-a="go" data-id="home">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>Главная</span></button>
+    <button class="nav-btn" data-a="go" data-id="work">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 8h18l-2 11H5z"/><path d="M8 8v11M12 8v11M16 8v11"/></svg><span>Работа</span></button>
     <button class="nav-btn" data-a="go" data-id="table">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3.5 5h17v14h-17z"/><path d="M3.5 10h17M3.5 14.5h17M10 5v14"/></svg><span>Таблица</span></button>
     <button class="nav-btn" data-a="go" data-id="clients">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><path d="M16 5.5a3 3 0 0 1 0 6"/><path d="M17 15c2.4.4 4 2.2 4 5"/></svg><span>Клиенты</span></button>
     <button class="nav-btn" data-a="go" data-id="expenses">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7.5h18v11H3z"/><path d="M3 10.5h18"/><circle cx="17" cy="14.5" r="1.3"/></svg><span>Расходы</span></button>
-    <button class="nav-btn" data-a="go" data-id="cars">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 13l1.6-4.2A2 2 0 0 1 7.5 7.5h9a2 2 0 0 1 1.9 1.3L20 13"/><path d="M3 13h18v4H3z"/><circle cx="7" cy="17.5" r="1.4"/><circle cx="17" cy="17.5" r="1.4"/></svg><span>Машины</span></button>
     <button class="nav-btn" data-a="go" data-id="more">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>Ещё</span></button>
   </div>
@@ -177,6 +177,7 @@ input,select,textarea{font-family:inherit;font-size:16px}
 <div id="toast" class="toast" hidden></div>
 <style>.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:var(--text);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:80;box-shadow:var(--shadow);max-width:90vw}</style>
 
+<button id="fab" class="fab" data-a="talk" aria-label="Сказать голосом"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
 <div id="lock" class="lock" hidden></div>
 <style>
 .month{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:14px}
@@ -263,6 +264,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .grid tfoot td{border-top:2px solid var(--line);font-weight:800}
 .nav-btn{min-width:0;font-size:10.5px}
 :root{color-scheme:light dark}
+.fab{position:fixed;right:max(16px,calc(50vw - 284px));bottom:calc(84px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;background:var(--brand);color:var(--on-brand);display:flex;align-items:center;justify-content:center;z-index:45;box-shadow:0 6px 20px rgba(11,69,55,.35)}
+.fab svg,.mic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body{padding-bottom:calc(156px + env(safe-area-inset-bottom))!important}
+.dir .filter{text-align:center;padding:11px;font-size:14px}
+.heard{min-height:54px;font-size:18px;font-weight:700;overflow-wrap:anywhere;margin:12px 0;text-align:center}
+.mic{display:flex;width:84px;height:84px;margin:8px auto;border-radius:50%;align-items:center;justify-content:center;background:var(--brand);color:var(--on-brand)}
+.mic.on{background:var(--danger);color:#fff;animation:pulse 1.3s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px var(--danger-soft)}}
+.eg{font-size:13.5px;color:var(--muted);margin:0 0 6px}
+.did{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.did small{display:block;font-weight:500;color:var(--muted);font-size:13px;margin-top:2px}
+.seg button{font-size:12px;padding:10px 1px}
+.fab[hidden]{display:none}
 .two>.field{flex:1;min-width:0}
 </style>
 
@@ -273,7 +287,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 var KEY="biznes_uchet_v1", PINKEY="biznes_pin_v1", BKEY="biznes_backup_at";
 var A=window.Android||null; // мост к Android, в браузере его нет
 var state=blank();
-function blank(){ return { settings:{biz:"Мой бизнес",cur:"₽",demoGone:true}, clients:[], cars:[], workers:[], expenses:[], incomes:[] }; }
+function blank(){ return { settings:{biz:"Мой бизнес",cur:"₽",demoGone:true}, clients:[], cars:[], workers:[], expenses:[], incomes:[], jobs:[] }; }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 function num(n){ return Number(n)||0; }
 function r2(n){ return Math.round(num(n)*100)/100; }
@@ -285,7 +299,7 @@ function byId(list,id){ return list.find(function(x){return x.id===id;}); }
 function normalize(d){
   var s=blank();
   s.settings=Object.assign(s.settings,d.settings||{}); s.settings.cur=cleanCur(s.settings.cur); s.settings.demoGone=!!(d.settings&&d.settings.demoGone);
-  ["clients","cars","workers","expenses","incomes"].forEach(function(k){ s[k]=arr(d[k]); s[k].forEach(function(x){ if(!x.id) x.id=uid(); }); });
+  ["clients","cars","workers","expenses","incomes","jobs"].forEach(function(k){ s[k]=arr(d[k]); s[k].forEach(function(x){ if(!x.id) x.id=uid(); }); });
   s.clients.forEach(function(c){
     c.payments=arr(c.payments);
     if(!Array.isArray(c.debts)){
@@ -336,8 +350,8 @@ function save(){
 function done(msg){ if(save()) toast(msg); render(true); }
 
 /* ---------- помощники ---------- */
-var CATS=["Аренда","Зарплата","Топливо","Ремонт","Штраф","Прочее"];
-var CATCOL={"Аренда":"brand","Зарплата":"green","Топливо":"amber","Ремонт":"amber","Штраф":"red","Прочее":"gray"};
+var CATS=["Аренда","Зарплата","Топливо","Ремонт","Материал","Штраф","Прочее"];
+var CATCOL={"Аренда":"brand","Зарплата":"green","Топливо":"amber","Ремонт":"amber","Материал":"brand","Штраф":"red","Прочее":"gray"};
 var CURRENCIES=[["₽","Рубль — ₽"],["֏","Драм — ֏"],["$","Доллар — $"],["€","Евро — €"],["₸","Тенге — ₸"],["₴","Гривна — ₴"],["сум","Сум"]];
 var CODES=[["374","Армения +374"],["7","Россия, Казахстан +7"],["995","Грузия +995"],["375","Беларусь +375"],["380","Украина +380"],["998","Узбекистан +998"],["996","Киргизия +996"],["992","Таджикистан +992"],["994","Азербайджан +994"],["373","Молдова +373"]];
 function cur(){ return state.settings.cur||""; }
@@ -370,7 +384,7 @@ function receipts(m){ // весь приход: оплаты клиентов и
 }
 function spent(m){ return state.expenses.filter(inMonth(m)); }
 function newest(a,b){ return (b.date||"").localeCompare(a.date||""); }
-function lastMonth(){ var m=curMonth(); receipts().concat(state.expenses).forEach(function(x){ if(monthKey(x.date)>m) m=monthKey(x.date); }); return m; }
+function lastMonth(){ var m=curMonth(); receipts().concat(state.expenses,state.jobs).forEach(function(x){ if(monthKey(x.date)>m) m=monthKey(x.date); }); return m; }
 function salaryFor(w,m){ // оклад, который действовал в этом месяце
   if(w.hired&&monthKey(w.hired)>m) return 0;
   if(!w.active&&!(w.firedDate&&monthKey(w.firedDate)>=m)) return 0;
@@ -408,7 +422,7 @@ function onDel(s,f){ var d=s.querySelector("[data-del]"); if(d) d.onclick=f; }
 function amount(id){ var v=money(val(id||"f_amt")); if(!v){ toast("Введите сумму числом"); return 0; } return v; }
 
 /* ---------- значки ---------- */
-var IC={plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M4 20h4L18 10l-4-4L4 16z"/><path d="M14 6l4 4"/>',del:'<path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/>',
+var IC={box:'<path d="M3 8h18l-2 11H5z"/><path d="M8 8v11M12 8v11M16 8v11"/>',mic:'<path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M4 20h4L18 10l-4-4L4 16z"/><path d="M14 6l4 4"/>',del:'<path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/>',
  phone:'<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>',chat:'<path d="M4 20l1.3-4A8 8 0 1 1 8 18.8z"/>',minus:'<path d="M5 12h14"/>',
  car:'<path d="M4 13l1.6-4.2A2 2 0 0 1 7.5 7.5h9a2 2 0 0 1 1.9 1.3L20 13"/><path d="M3 13h18v4H3z"/>',man:'<circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/>',
  men:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><path d="M16 5.5a3 3 0 0 1 0 6"/><path d="M17 15c2.4.4 4 2.2 4 5"/>',
@@ -431,7 +445,8 @@ function nav(v){ view=v; render(); }
 function render(keep){
   document.getElementById("topTitle").textContent=state.settings.biz||"Мой бизнес";
   document.getElementById("topDate").textContent=new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"long"});
-  var inMore=["more","workers","settings","reports"].indexOf(view)>=0;
+  document.getElementById("fab").hidden=view==="settings";
+  var inMore=["more","workers","settings","reports","cars"].indexOf(view)>=0;
   document.querySelectorAll(".nav-btn").forEach(function(b){ var n=b.getAttribute("data-id"); b.classList.toggle("active",n===view||(n==="more"&&inMore)); });
   document.getElementById("app").innerHTML=(VIEWS[view]||VIEWS.home)();
   var se=document.getElementById("clientSearch"); if(se) se.oninput=function(){ clientQuery=se.value; document.getElementById("clientList").innerHTML=clientList(); };
@@ -443,11 +458,11 @@ function render(keep){
 var VIEWS={};
 
 VIEWS.home=function(){
-  if(!(state.clients.length+state.cars.length+state.workers.length+state.expenses.length+state.incomes.length))
+  if(!(state.clients.length+state.cars.length+state.workers.length+state.expenses.length+state.incomes.length+state.jobs.length))
     return '<div class="card empty" style="padding:44px 22px;box-shadow:var(--shadow)">'+ic("card")+
       '<div style="font-weight:800;color:var(--text);font-size:17px;margin-bottom:6px">Добро пожаловать</div>'+
-      '<div style="margin-bottom:18px">Здесь ведётся учёт долгов, расходов и зарплат. Начните с первого клиента. Всё хранится на этом устройстве.</div>'+
-      '<button class="btn block"'+act("addClient")+'>Добавить клиента</button></div>';
+      '<div style="margin-bottom:18px">Нажмите на микрофон и скажите, что сделали: «Армену два контейнера щебня за тридцать тысяч». Или добавьте вручную. Всё хранится на этом устройстве.</div>'+
+      '<button class="btn block"'+act("talk")+'>Сказать голосом</button><button class="btn ghost block" style="margin-top:10px"'+act("addJob")+'>Записать работу</button><button class="btn ghost block" style="margin-top:10px"'+act("addClient")+'>Добавить клиента</button></div>';
   var owed=sum(state.clients,remain), got=sum(receipts(month)), exp=sum(spent(month)), bal=r2(got-exp), today=todayISO();
   var debtors=state.clients.filter(function(c){return remain(c)>0;}).sort(function(a,b){return (a.due||"9999").localeCompare(b.due||"9999");});
   var rows=debtors.slice(0,6).map(function(c,i){
@@ -457,7 +472,7 @@ VIEWS.home=function(){
   var askBell=A&&state.settings.remind===undefined&&debtors.some(function(c){return c.due;});
   var active=state.workers.filter(function(w){return w.active;}).length;
   return '<section class="card ledger"><div class="primary"><div class="k">Вам должны сейчас</div><div class="v '+(owed>0?'red':'')+'">'+fmt(owed)+'</div></div></section>'+
-    '<div style="height:12px"></div>'+monthBar()+
+    '<div style="height:12px"></div>'+todayCard()+monthBar()+
     '<section class="card set tap" role="button" tabindex="0" style="margin:0"'+act("go","reports")+'>'+kv("Получено",'<span class="green">'+fmt(got)+'</span>')+kv("Расходы",fmt(exp))+kv("Осталось",'<span class="'+(bal<0?'red':'green')+'">'+fmt(bal)+'</span>',"total")+'</section>'+
     (askBell?'<div class="card note"><div class="t">Телефон может сам напоминать, кому пора платить</div><button class="btn"'+act("remindOn")+'>Включить</button></div>':'')+
     '<div class="section-head" style="margin-top:20px"><h2>Кто должен</h2></div>'+
@@ -487,7 +502,7 @@ function clientSheet(id){ var c=byId(state.clients,id); if(!c) return;
   openSheet('<h3 style="margin-bottom:2px">'+esc(c.name)+'</h3>'+(c.phone?'<div class="who muted">'+esc(c.phone)+'</div>':'')+(carName(c.carId)?'<div class="who muted">'+esc(carName(c.carId))+'</div>':'')+(c.note?'<div class="who">'+esc(c.note)+'</div>':'')+
     '<div style="margin-top:14px" class="muted">Осталось заплатить</div><div class="big '+(remain(c)>0?'red':'green')+'">'+fmt(remain(c))+'</div>'+
     (remain(c)>0&&c.due?'<div class="who '+(c.due<todayISO()?'red':'muted')+'">'+(c.due<todayISO()?'Просрочено, срок был ':'Срок ')+esc(dateRu(c.due))+'</div>':'')+
-    '<div class="quick"><button class="hot"'+act("payment",id)+'>'+ic("ok")+'Оплата</button><button'+act("debt",id)+'>'+ic("plus")+'Долг</button>'+(c.phone?'<button'+act("dial",id)+'>'+ic("phone")+'Звонок</button><button'+act("whatsapp",id)+'>'+ic("chat")+'WhatsApp</button>':'')+'</div>'+
+    '<div class="quick"><button class="hot"'+act("payment",id)+'>'+ic("ok")+'Оплата</button><button'+act("jobFor",id)+'>'+ic("box")+'Работа</button><button'+act("debt",id)+'>'+ic("plus")+'Долг</button></div>'+(c.phone?'<div class="quick">'+'<button'+act("dial",id)+'>'+ic("phone")+'Звонок</button><button'+act("whatsapp",id)+'>'+ic("chat")+'WhatsApp</button></div>':'')+(standing(c.id)>0?kv("Контейнеров стоит у клиента",standing(c.id)):'')+
     '<div class="log">'+(log.length?'<div class="cap">История. Нажмите на запись, чтобы исправить</div>'+log.map(function(l){ var x=l.x,d=l.k==="debt";
       return line(act("entry",x.id,' data-c="'+esc(id)+'" data-k="'+l.k+'"'),d?'Долг':'Оплата',esc(join(x.date?dateRu(x.date):"раньше, без даты",x.note,carName(x.carId))),(d?'':'−')+fmt(x.amount),d?'red':'green'); }).join(""):'<div class="cap">Записей пока нет</div>')+'</div>'+
     '<div class="sheet-actions" style="margin-top:16px"><button class="btn ghost"'+act("editClient",id)+'>Изменить</button><button class="btn ghost red"'+act("delClient",id)+'>Удалить</button></div><button class="btn ghost block" style="margin-top:10px" data-a="close">Закрыть</button>');
@@ -545,12 +560,12 @@ function whatsapp(c){ var n=intl(c.phone);
 
 /* ----- машины ----- */
 function carStat(c,m){ var i=receipts(m).filter(function(x){return x.carId===c.id;}), e=spent(m).filter(function(x){return x.carId===c.id;}); return {inc:i,exp:e,got:sum(i),out:sum(e),net:r2(sum(i)-sum(e))}; }
-VIEWS.cars=function(){ return head("Машины","addCar","Машина")+(state.cars.length?monthBar()+'<div class="list">'+state.cars.map(function(c){ var s=carStat(c,month);
+VIEWS.cars=function(){ return head("Машины","addCar","Машина",true)+(state.cars.length?monthBar()+'<div class="list">'+state.cars.map(function(c){ var s=carStat(c,month);
   return '<div class="card item tap" role="button" tabindex="0"'+act("car",c.id)+'><div class="tile">'+ic("car")+'</div><div class="main"><div class="name">'+esc(c.name)+'</div><div class="sub">'+esc(join(c.plate||"без номера",c.note))+'</div><div class="sub">доход '+fmt(s.got)+'</div><div class="sub">расход '+fmt(s.out)+'</div></div><div class="amt '+(s.net<0?'red':s.net>0?'green':'')+'">'+fmt(s.net)+'</div></div>'; }).join("")+'</div>':empty("car","Пока нет машин. Нажмите «Машина».")); };
 function carSheet(id){ var c=byId(state.cars,id); if(!c) return; var s=carStat(c,month);
   var log=s.inc.map(function(x){return {inc:1,x:x};}).concat(s.exp.map(function(x){return {x:x};})).sort(function(a,b){return newest(a.x,b.x);});
   openSheet('<h3 style="margin-bottom:2px">'+esc(c.name)+'</h3><div class="who muted">'+esc(join(c.plate||"без номера",c.note))+'</div>'+
-    '<div style="margin-top:14px" class="muted">Итог, '+monthRu(month).toLowerCase()+'</div><div class="big '+(s.net<0?'red':'green')+'">'+fmt(s.net)+'</div>'+kv("Доход",fmt(s.got))+kv("Расход",fmt(s.out))+
+    '<div style="margin-top:14px" class="muted">Итог, '+monthRu(month).toLowerCase()+'</div><div class="big '+(s.net<0?'red':'green')+'">'+fmt(s.net)+'</div>'+kv("Доход",fmt(s.got))+kv("Расход",fmt(s.out))+kv("Перевезено",jobSum(jobsOf("carId",id)))+
     '<div class="quick"><button class="hot"'+act("carIncome",id)+'>'+ic("plus")+'Доход</button><button'+act("carExpense",id)+'>'+ic("minus")+'Расход</button></div>'+
     '<div class="log">'+(log.length?log.map(function(l){ var x=l.x; return line(l.inc?receiptAct(x):act("editExp",x.id),esc(l.inc?x.title:x.cat),esc(join(dateRu(x.date),x.note)),(l.inc?'+':'−')+fmt(x.amount),l.inc?'green':''); }).join(""):'<div class="cap">За этот месяц записей нет</div>')+'</div>'+
     '<div class="sheet-actions" style="margin-top:16px"><button class="btn ghost"'+act("editCar",id)+'>Изменить</button><button class="btn ghost red"'+act("delCar",id)+'>Удалить</button></div><button class="btn ghost block" style="margin-top:10px" data-a="close">Закрыть</button>');
@@ -582,7 +597,7 @@ VIEWS.workers=function(){
 function workerSheet(id){ var w=byId(state.workers,id); if(!w) return; var p=pay(w,month);
   var log=payouts(w,month).map(function(x){return {x:x};}).concat(w.fines.filter(inMonth(month)).map(function(x){return {f:1,x:x};})).sort(function(a,b){return newest(a.x,b.x);});
   openSheet('<h3 style="margin-bottom:2px">'+esc(w.name)+'</h3><div class="who muted">'+esc(join(w.position||"сотрудник",w.phone))+'</div><div class="who muted">'+(w.active?(w.hired?'Работает с '+esc(dateRu(w.hired)):'Работает'):'Уволен'+(w.firedDate?' '+esc(dateRu(w.firedDate)):''))+'</div>'+(w.note?'<div class="who">'+esc(w.note)+'</div>':'')+
-    '<div class="cap" style="margin-top:14px;font-weight:700">'+monthRu(month)+'</div>'+kv("Оклад",fmt(p.salary))+kv("Уже выдано",'−'+fmt(p.paid))+kv("Штрафы",'−'+fmt(p.fines))+kv(p.left<0?"Выдано лишнее":"Осталось выдать",fmt(Math.abs(p.left)),"total")+
+    '<div class="cap" style="margin-top:14px;font-weight:700">'+monthRu(month)+'</div>'+kv("Оклад",fmt(p.salary))+kv("Уже выдано",'−'+fmt(p.paid))+kv("Штрафы",'−'+fmt(p.fines))+kv(p.left<0?"Выдано лишнее":"Осталось выдать",fmt(Math.abs(p.left)),"total")+kv("Перевёз за месяц",jobSum(jobsOf("workerId",id)))+
     '<div class="quick"><button class="hot"'+act("payWorker",id)+'>'+ic("ok")+'Выдать</button><button'+act("fine",id)+'>'+ic("minus")+'Штраф</button>'+(w.phone?'<button'+act("dialWorker",id)+'>'+ic("phone")+'Звонок</button>':'')+'</div>'+
     '<div class="log">'+(log.length?log.map(function(l){var x=l.x; return line(l.f?act("editFine",x.id,' data-c="'+esc(id)+'"'):act("editExp",x.id),l.f?'Штраф':(x.advance?'Аванс':'Зарплата'),esc(join(dateRu(x.date),l.f?x.note:"")),fmt(x.amount),l.f?'red':'');}).join(""):'<div class="cap">За этот месяц записей нет</div>')+'</div>'+
     '<div class="sheet-actions" style="margin-top:16px"><button class="btn ghost"'+act("editWorker",id)+'>Изменить</button><button class="btn ghost"'+act("toggleWorker",id)+'>'+(w.active?'Уволить':'Вернуть')+'</button></div>'+(w.active?'':'<button class="btn ghost block red" style="margin-top:10px"'+act("delWorker",id)+'>Удалить насовсем</button>')+'<button class="btn ghost block" style="margin-top:10px" data-a="close">Закрыть</button>');
@@ -623,8 +638,8 @@ function expForm(e,car){ var n=!e; e=e||{carId:car,cat:expFilter!=="Все"&&exp
   },car?function(){carSheet(car);}:null); }
 
 /* ----- таблица: всё сразу и быстрое добавление ----- */
-var tab="all", qa={type:"exp",who:"Прочее"};
-var QA=[["exp","Расход"],["debt","Долг"],["pay","Оплата"],["inc","Доход"],["sal","Зарплата"]];
+var tab="all", qa={type:"job",kind:"Щебень",dir:"out",qty:""};
+var QA=[["job","Работа"],["exp","Расход"],["debt","Долг"],["pay","Оплата"],["inc","Доход"],["sal","Зарплата"]];
 function n0(v){ return v?new Intl.NumberFormat("ru-RU",{maximumFractionDigits:2}).format(r2(v)):"–"; }
 function tbl(title,heads,rows,foot,none){
   return '<section class="card grid"><h3>'+title+'</h3>'+(rows.length?'<div class="gridwrap"><table><thead><tr>'+heads.map(function(h){return '<th scope="col">'+h+'</th>';}).join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody>'+(foot?'<tfoot><tr>'+foot.map(function(f){return '<td>'+f+'</td>';}).join("")+'</tr></tfoot>':'')+'</table></div>':'<p class="muted">'+none+'</p>')+'</section>'; }
@@ -632,6 +647,7 @@ function tr(a,cells){ return '<tr class="tap" role="button" tabindex="0"'+a+'>'+
 function cell(t,small,cls){ return [esc(t)+(small?'<small'+(cls?' class="'+cls+'"':'')+'>'+esc(small)+'</small>':''),""]; }
 function shortD(s){ var d=parseD(s); return d?d.toLocaleDateString("ru-RU",{day:"numeric",month:"short"}):""; }
 var TAB={
+  work:function(){ return jobTable(state.jobs.filter(inMonth(month)),"Работа, "+monthRu(month).toLowerCase(),true); },
   debts:function(){ var t=todayISO(), l=state.clients.filter(function(c){return tab==="debts"?c.debt>0:remain(c)>0;}).sort(function(a,b){return remain(b)-remain(a);});
     return tbl("Кто должен",["Клиент","Взял","Отдал","Должен"],l.map(function(c){ var r=remain(c), late=r>0&&c.due&&c.due<t;
       return tr(act("client",c.id),[cell(c.name,r>0&&c.due?(late?"просрочено, ":"до ")+shortD(c.due):"",late?"red":""),[n0(c.debt)],[n0(c.paid)],[n0(r),r>0?"red":"green"]]); }),["Всего",n0(sum(l,function(c){return c.debt;})),n0(sum(l,function(c){return c.paid;})),n0(sum(l,remain))],"Долгов нет"); },
@@ -652,28 +668,31 @@ VIEWS.table=function(){
   var got=sum(receipts(month)), out=sum(spent(month));
   return quickForm()+monthBar()+
     '<div class="card sums">'+[["Вам должны",sum(state.clients,remain),"red"],["Пришло",got,"green"],["Ушло",out,""],["Осталось",got-out,got-out<0?"red":"green"]].map(function(x){return '<div><span>'+x[0]+'</span><b class="'+(x[1]?x[2]:"")+'">'+fmt(x[1])+'</b></div>';}).join("")+'</div>'+
-    '<div class="filters">'+[["all","Всё"],["debts","Долги"],["exp","Расходы"],["cars","Машины"],["men","Работники"]].map(function(f){return '<button class="filter'+(f[0]===tab?' active':'')+'"'+act("tab",f[0])+'>'+f[1]+'</button>';}).join("")+'</div>'+
-    (tab==="all"?TAB.debts()+TAB.log()+(state.cars.length?TAB.cars():"")+(state.workers.length?TAB.men():""):TAB[tab]());
+    '<div class="filters">'+[["all","Всё"],["work","Работа"],["debts","Долги"],["exp","Расходы"],["cars","Машины"],["men","Работники"]].map(function(f){return '<button class="filter'+(f[0]===tab?' active':'')+'"'+act("tab",f[0])+'>'+f[1]+'</button>';}).join("")+'</div>'+
+    (tab==="all"?TAB.work()+TAB.debts()+TAB.log()+(state.cars.length?TAB.cars():"")+(state.workers.length?TAB.men():""):TAB[tab]());
 };
 function quickForm(){
-  var t=qa.type, people=t==="debt"||t==="pay";
+  var t=qa.type, people=t==="debt"||t==="pay"||t==="job";
   return '<section class="card quickadd"><div class="seg">'+QA.map(function(q){return '<button class="'+(q[0]===t?'on':'')+'" aria-pressed="'+(q[0]===t)+'"'+act("qtype",q[0])+'>'+q[1]+'</button>';}).join("")+'</div>'+
-    (people?'<input id="q_name" autocomplete="off" aria-label="Клиент" placeholder="'+(t==="debt"?"Имя клиента, можно нового":"Кто заплатил")+'" value="'+esc(qa.name||"")+'">':'')+
+    (t==="job"?'<div class="qrow dir" style="margin:0 0 10px">'+[["out","Дали"],["in","Взяли"]].map(function(d){return '<button class="filter'+(qa.dir===d[0]?' active':'')+'" aria-pressed="'+(qa.dir===d[0])+'"'+act("qdir",d[0])+'>'+d[1]+'</button>';}).join("")+'</div><div class="chips" id="q_kinds">'+kinds().map(function(k){return '<button class="filter'+(k===qa.kind?' active':'')+'" aria-pressed="'+(k===qa.kind)+'"'+act("qkind",k)+'>'+esc(kindName(k))+'</button>';}).join("")+'</div>':'')+
+    (people?'<input id="q_name" autocomplete="off" aria-label="Клиент" placeholder="'+(t==="job"?(qa.dir==="out"?"Кому, можно нового":"У кого"):t==="debt"?"Имя клиента, можно нового":"Кто заплатил")+'" value="'+esc(qa.name||"")+'">':'')+
     '<div class="chips" id="q_chips">'+quickChips()+'</div>'+
-    '<div class="qrow"><input id="q_amt" inputmode="decimal" autocomplete="off" aria-label="Сумма" placeholder="Сумма" value="'+esc(qa.amt||"")+'"><input id="q_note" aria-label="Заметка" placeholder="Заметка" value="'+esc(qa.note||"")+'"></div>'+
+    (t==="job"?'<div class="qrow"><input id="q_qty" inputmode="decimal" aria-label="Сколько контейнеров" placeholder="Контейнеров: 1" value="'+esc(qa.qty||"")+'"><input id="q_amt" inputmode="decimal" autocomplete="off" aria-label="Цена за всё" placeholder="Цена за всё" value="'+esc(qa.amt||"")+'"></div>':
+    '<div class="qrow"><input id="q_amt" inputmode="decimal" autocomplete="off" aria-label="Сумма" placeholder="Сумма" value="'+esc(qa.amt||"")+'"><input id="q_note" aria-label="Заметка" placeholder="Заметка" value="'+esc(qa.note||"")+'"></div>')+
     '<div class="qrow"><input id="q_date" type="date" aria-label="Дата" value="'+esc(qa.date||defDate())+'"><button class="btn"'+act("qadd")+'>'+ic("plus")+'Добавить</button></div></section>';
 }
 function quickChips(){ var t=qa.type, l=[];
   if(t==="exp") l=["Прочее"].concat(CATS.filter(function(c){return c!=="Зарплата"&&c!=="Прочее";})).map(function(c){return [c,c];});
   else if(t==="sal") l=state.workers.filter(function(w){return w.active;}).map(function(w){return [w.id,w.name];});
   else if(t!=="inc"){ var q=(qa.name||"").trim().toLowerCase(), hit=qa.who&&byId(state.clients,qa.who);
-    l=state.clients.filter(function(c){ return (t==="debt"||remain(c)>0)&&(hit||!q||c.name.toLowerCase().indexOf(q)>=0); }).slice(0,12).map(function(c){return [c.id,c.name+(remain(c)>0?" "+n0(remain(c)):"")];}); }
+    l=state.clients.filter(function(c){ return (t!=="pay"||remain(c)>0)&&(hit||!q||c.name.toLowerCase().indexOf(q)>=0); }).slice(0,12).map(function(c){return [c.id,c.name+(remain(c)>0?" "+n0(remain(c)):"")];}); }
   var h=l.map(function(c){return '<button class="filter'+(c[0]===qa.who?' active':'')+'" aria-pressed="'+(c[0]===qa.who)+'"'+act("qwho",c[0])+'>'+esc(c[1])+'</button>';}).join("");
   if(t==="exp"||t==="inc") h+=state.cars.map(function(c){return '<button class="filter car'+(c.id===qa.car?' active':'')+'" aria-pressed="'+(c.id===qa.car)+'"'+act("qcar",c.id)+'>'+esc(c.name)+'</button>';}).join("");
   return h||(t==="sal"?'<span class="muted">Сначала примите работника в разделе «Ещё»</span>':t==="pay"&&!qa.name?'<span class="muted">Сейчас никто не должен</span>':''); }
-function quickKeep(){ ["name","amt","note","date"].forEach(function(k){ var e=document.getElementById("q_"+k); if(e) qa[k]=e.value; }); }
+function quickKeep(){ ["name","amt","note","date","qty"].forEach(function(k){ var e=document.getElementById("q_"+k); if(e) qa[k]=e.value; }); }
 function quickAdd(){ quickKeep();
   var v=money(qa.amt), t=qa.type, note=(qa.note||"").trim(), date=qa.date||todayISO(), msg;
+  if(t==="job"){ quickJob(v); return; }
   if(!v){ toast("Введите сумму числом"); return; }
   if(t==="exp"){ var e={id:uid(),cat:qa.who,amount:v,date:date,note:note}; if(qa.car) e.carId=qa.car; state.expenses.unshift(e); msg="Расход добавлен"; }
   else if(t==="inc"){ var n={id:uid(),amount:v,date:date,note:note}; if(qa.car) n.carId=qa.car; state.incomes.unshift(n); msg="Доход добавлен"; }
@@ -703,7 +722,7 @@ VIEWS.reports=function(){
 /* ----- ещё, настройки ----- */
 VIEWS.more=function(){ var n=state.workers.filter(function(w){return w.active;}).length;
   function mi(v,i,t,s){ return '<button class="card menu-item"'+act("go",v)+'><div class="tile">'+ic(i)+'</div><div class="mi-main"><b>'+t+'</b><div>'+s+'</div></div><div class="chev">›</div></button>'; }
-  return head("Ещё")+'<div class="list">'+mi("workers","men","Работники","Зарплаты, авансы, штрафы. В штате "+n)+mi("reports","chart","Отчёт","Доходы и расходы по месяцам")+mi("settings","gear","Настройки","Копия данных, напоминания, PIN-код, валюта")+'</div>'; };
+  return head("Ещё")+'<div class="list">'+mi("workers","men","Работники","Зарплаты, авансы, штрафы. В штате "+n)+mi("cars","car","Машины","Доход, расход и рейсы по каждой")+mi("reports","chart","Отчёт","Доходы и расходы по месяцам")+mi("settings","gear","Настройки","Копия данных, напоминания, PIN-код, валюта")+'</div>'; };
 VIEWS.settings=function(){
   var s=state.settings, custom=s.cur&&!CURRENCIES.some(function(c){return c[0]===s.cur;}), at=""; try{ at=localStorage.getItem(BKEY)||""; }catch(e){}
   var allowed=A&&A.notifyAllowed(), hours=[]; for(var h=7;h<22;h++) hours.push([h,h+":00"]);
@@ -712,6 +731,7 @@ VIEWS.settings=function(){
     '<button class="btn block"'+act("backupSave")+'>'+(A?'Сохранить в файл':'Показать текст копии')+'</button>'+(A?'<button class="btn ghost block"'+act("backupShare")+'>Отправить себе (WhatsApp, почта)</button>':'')+'<button class="btn ghost block"'+act("backupOpen")+'>Вернуть данные из файла</button><button class="btn ghost block"'+act("backupText")+'>Вставить старую копию текстом</button></div>'+
   (A?'<div class="card set"><h3>Напоминания о долгах</h3><p>'+(s.remind?(allowed?'Включены. Телефон напомнит в день оплаты и если срок прошёл.':'Телефон запретил уведомления. Разрешите их в настройках телефона.'):'Телефон сам напомнит в день оплаты и если срок прошёл.')+'</p>'+
     (s.remind&&allowed?select("Во сколько напоминать, примерно","s_hour",hours,s.remindHour||9):'')+'<button class="btn block '+(s.remind&&allowed?'ghost':'')+'"'+act(s.remind&&allowed?"remindOff":"remindOn")+'>'+(s.remind&&allowed?'Выключить':'Включить напоминания')+'</button></div>':'')+
+  (A?'<div class="card set"><h3>Голос без интернета</h3><p id="voiceState">'+voiceState()+'</p><button class="btn ghost block"'+act("voiceSetup")+'>Скачать русский язык для голоса</button></div>':'')+
   '<div class="card set"><h3>Вход по PIN-коду</h3><p>'+(getPin()?'Включён. Приложение спрашивает код при входе.':'Чтобы никто другой не увидел ваши записи.')+'</p>'+(getPin()?'<button class="btn ghost block"'+act("pinSet")+'>Сменить PIN</button><button class="btn ghost block"'+act("pinOff")+'>Выключить</button>':'<button class="btn block"'+act("pinSet")+'>Поставить PIN</button>')+'</div>'+
   '<div class="card set"><h3>Общее</h3>'+field("Название бизнеса","s_biz",s.biz)+select("Валюта","s_cur",[["","Без значка"]].concat(CURRENCIES,[["*","Другой значок"]]),custom?"*":s.cur)+'<div class="field"'+(custom?'':' hidden')+'><label for="s_cur2">Свой значок</label><input id="s_cur2" value="'+esc(custom?s.cur:"")+'" placeholder="₺"></div>'+select("Страна для WhatsApp","s_cc",[["","Не выбрана"]].concat(CODES),s.cc)+'<button class="btn block"'+act("saveSettings")+'>Сохранить</button></div>'+
   '<div class="card set"><button class="btn ghost block"'+act("privacy")+'>Политика конфиденциальности</button><button class="btn block danger"'+act("clear")+'>Удалить все данные</button></div>';
@@ -779,9 +799,10 @@ var ACT={
   month:function(n){ if(view==="table"){ quickKeep(); qa.date=""; } month=shift(month,+n); render(true); }, setMonth:function(m){ month=m; render(); },
   addClient:function(){ clientForm(); }, client:clientSheet, editClient:function(id){ clientForm(client(id)); },
   payment:function(id){ entryForm(id,"payment"); }, debt:function(id){ entryForm(id,"debt"); },
-  entry:function(id,b){ var c=client(b.getAttribute("data-c")),k=b.getAttribute("data-k"); entryForm(c.id,k,byId(k==="debt"?c.debts:c.payments,id),b.hasAttribute("data-t")); },
+  entry:function(id,b){ var c=client(b.getAttribute("data-c")),k=b.getAttribute("data-k"), e=byId(k==="debt"?c.debts:c.payments,id), j=e&&e.jobId&&byId(state.jobs,e.jobId); if(j){ jobForm(j); return; } entryForm(c.id,k,byId(k==="debt"?c.debts:c.payments,id),b.hasAttribute("data-t")); },
   delClient:function(id){ var c=client(id); confirmSheet("Удалить клиента «"+c.name+"»?"+(c.payments.length?" Его оплаты останутся в отчёте.":""),function(){
     c.payments.forEach(function(p){ if(p.date) state.incomes.push({id:p.id,date:p.date,amount:p.amount,carId:p.carId,title:c.name,note:p.note||""}); });
+    state.jobs.forEach(function(j){ if(j.clientId===c.id){ j.who=c.name; delete j.clientId; j.price=0; } });
     state.clients=state.clients.filter(function(x){return x!==c;}); done("Удалено"); },"Удалить",function(){clientSheet(id);}); },
   dial:function(id){ dial(client(id)); }, whatsapp:function(id){ whatsapp(client(id)); },
   addCar:function(){ carForm(); }, car:carSheet, editCar:function(id){ carForm(byId(state.cars,id)); }, carIncome:function(id){ incomeForm(null,id); }, carExpense:function(id){ expForm(null,id); }, editIncome:function(id){ incomeForm(byId(state.incomes,id)); },
@@ -790,10 +811,10 @@ var ACT={
   payWorker:payForm, fine:function(id){ fineForm(id); }, editFine:function(id,b){ var w=b.getAttribute("data-c"); fineForm(w,byId(byId(state.workers,w).fines,id)); }, dialWorker:function(id){ dial(byId(state.workers,id)); },
   toggleWorker:function(id){ var w=byId(state.workers,id); if(w.active) confirmSheet("Уволить «"+w.name+"»? Записи о нём останутся.",function(){ w.active=false; w.firedDate=todayISO(); done("Уволен"); },"Уволить",function(){workerSheet(id);}); else { w.active=true; w.hired=todayISO(); delete w.firedDate; hideSheet(); done("Снова в штате"); } },
   delWorker:function(id){ var w=byId(state.workers,id); confirmSheet("Удалить «"+w.name+"» насовсем? Выданные зарплаты останутся в расходах.",function(){ state.workers=state.workers.filter(function(x){return x!==w;}); done("Удалено"); },"Удалить",function(){workerSheet(id);}); },
-  tab:function(t){ quickKeep(); tab=t; render(true); }, qtype:function(t){ quickKeep(); qa.type=t; qa.who=t==="exp"?"Прочее":""; qa.name=""; render(true); },
-  qwho:function(id){ quickKeep(); qa.who=id; var c=(qa.type==="debt"||qa.type==="pay")&&client(id); if(c){ qa.name=c.name; if(qa.type==="pay"&&!qa.amt) qa.amt=String(remain(c)).replace(".",","); } var w=qa.type==="sal"&&byId(state.workers,id); if(w) qa.amt=String(Math.max(0,pay(w,monthKey(qa.date)||month).left)||"").replace(".",","); render(true); },
+  tab:function(t){ quickKeep(); tab=t; render(true); }, qtype:function(t){ quickKeep(); qa.type=t; qa.who=t==="exp"?"Прочее":""; if(t==="job"){ qa.kind=qa.kind||"Щебень"; qa.dir=qa.dir||"out"; } qa.name=""; render(true); },
+  qwho:function(id){ quickKeep(); qa.who=id; var c=(qa.type==="debt"||qa.type==="pay"||qa.type==="job")&&client(id); if(c){ qa.name=c.name; if(qa.type==="pay"&&!qa.amt) qa.amt=String(remain(c)).replace(".",","); } var w=qa.type==="sal"&&byId(state.workers,id); if(w) qa.amt=String(Math.max(0,pay(w,monthKey(qa.date)||month).left)||"").replace(".",","); render(true); },
   qcar:function(id){ quickKeep(); qa.car=qa.car===id?"":id; render(true); }, qadd:quickAdd,
-  addExp:function(){ expForm(); }, editExp:function(id){ expForm(byId(state.expenses,id)); }, expFilter:function(f){ expFilter=f; render(true); },
+  addExp:function(){ expForm(); }, editExp:function(id){ var x=byId(state.expenses,id), j=x&&x.jobId&&byId(state.jobs,x.jobId); if(j){ jobForm(j); return; } expForm(byId(state.expenses,id)); }, expFilter:function(f){ expFilter=f; render(true); },
   backupSave:backupSave, backupShare:function(){ A.shareFile(backupName(),backupText()); }, backupOpen:backupOpen,
   backupText:function(){ openSheet('<h3>Вставить копию текстом</h3>'+area("Текст копии","f_text","")+buttons("Восстановить"),function(s){ onSave(s,function(){ restore(val("f_text")); }); }); },
   remindOn:function(){ A.askNotify(); }, remindOff:function(){ state.settings.remind=false; done("Напоминания выключены"); },
@@ -805,7 +826,7 @@ var ACT={
 document.addEventListener("click",function(e){
   var p=e.target.closest("[data-pin]"); if(p){ pinKey(p.getAttribute("data-pin")); return; }
   var b=e.target.closest("[data-a]"); if(!b||b.disabled) return; ACT[b.getAttribute("data-a")](b.getAttribute("data-id"),b); });
-document.addEventListener("keydown",function(e){ if(e.key==="Enter"&&(e.target.id==="q_amt"||e.target.id==="q_note")){ e.preventDefault(); quickAdd(); return; } if((e.key==="Enter"||e.key===" ")&&e.target.getAttribute&&e.target.getAttribute("role")==="button"){ e.preventDefault(); e.target.click(); } });
+document.addEventListener("keydown",function(e){ if(e.key==="Enter"&&(e.target.id==="q_amt"||e.target.id==="q_note"||e.target.id==="q_qty")){ e.preventDefault(); quickAdd(); return; } if((e.key==="Enter"||e.key===" ")&&e.target.getAttribute&&e.target.getAttribute("role")==="button"){ e.preventDefault(); e.target.click(); } });
 document.addEventListener("change",function(e){ if(e.target.id==="s_hour"){ state.settings.remindHour=+e.target.value; done("Время сохранено"); } });
 
 function showPrivacy(){ openSheet('<h3>Политика конфиденциальности</h3><div style="font-size:14px">'+
@@ -814,16 +835,352 @@ function showPrivacy(){ openSheet('<h3>Политика конфиденциал
   '<p><b>Где они хранятся.</b> В памяти приложения на вашем устройстве. Если на телефоне включено резервное копирование Google, Android может сохранить копию в вашем аккаунте Google. Это можно отключить в настройках телефона.</p>'+
   '<p><b>Уведомления.</b> Напоминания о сроках оплаты создаёт сам телефон, и только если вы их включили.</p>'+
   '<p><b>Файл копии, звонок и WhatsApp.</b> Приложение передаёт данные только по вашему нажатию: файл туда, куда вы выбрали, номер в приложение для звонков, номер и текст напоминания в WhatsApp. Дальше действуют правила этих приложений.</p>'+
+  '<p><b>Голос.</b> Микрофон включается только по вашему нажатию. Речь распознаёт служба самого телефона, обычно от Google. Если русский язык для голоса скачан, это может происходить без интернета, иначе служба может отправить запись на свои серверы по своим правилам. Приложение получает только текст, звук не сохраняет и разработчику не передаёт.</p>'+
   '<p><b>PIN-код.</b> Закрывает вход в приложение и хранится только на устройстве. Записи и файл копии он не шифрует.</p>'+
   '<p><b>Удаление.</b> «Удалить все данные» в настройках или удаление приложения. Сохранённые файлы копий удаляются отдельно.</p>'+
   '<p><b>Контакт.</b> armsecservic@gmail.com</p></div><div class="sheet-actions"><button class="btn block" data-a="close">Закрыть</button></div>'); }
 
 /* ---------- кнопка «назад» Android: true = обработано ---------- */
 window.appBack=function(){ if(pinMode==="enter") return false; if(pinMode){ hideLock(); return true; } if(!scrim.hidden){ closeSheet(); return true; }
-  if(["workers","settings","reports"].indexOf(view)>=0){ nav("more"); return true; } if(view!=="home"){ nav("home"); return true; } return false; };
+  if(["workers","settings","reports","cars"].indexOf(view)>=0){ nav("more"); return true; } if(view!=="home"){ nav("home"); return true; } return false; };
+
+/* ---------- работа: контейнеры, щебень, песок, мусор ---------- */
+var KINDS=["Щебень","Песок","Мусор","Грунт","Контейнер"];
+var PAYS=[["debt","Клиент должен"],["paid","Клиент заплатил сразу"],["exp","Мы заплатили"]];
+var workDay=todayISO(), workMode="day";
+function kinds(){ return KINDS.concat((state.settings.kinds||[]).map(String)); }
+function kindName(k){ return k==="Контейнер"?"Пустой контейнер":k; }
+function qtyRu(n){ return n0(n)+" конт."; }
+function jobWho(j){ var c=j.clientId&&byId(state.clients,j.clientId); return c?c.name:j.who||""; }
+function jobLabel(j){ return kindName(j.kind)+", "+qtyRu(j.qty); }
+function jobsOf(k,id){ return state.jobs.filter(function(j){return j[k]===id&&monthKey(j.date)===month;}); }
+function jobSum(l){ return l.length?qtyRu(sum(l,function(j){return j.qty;})):"–"; }
+/* Пустой контейнер поставили: +1. Забрали пустой или с мусором: −1 */
+function standing(cid){ return Math.max(0,r2(state.jobs.reduce(function(n,j){ if(j.clientId!==cid) return n; if(j.dir==="out") return j.kind==="Контейнер"?n+num(j.qty):n; return j.kind==="Контейнер"||j.kind==="Мусор"?n-num(j.qty):n; },0))); }
+function defaultPay(kind,dir){ return dir==="in"&&kind!=="Мусор"&&kind!=="Контейнер"?"exp":"debt"; }
+
+/* Долг, оплата и расход этой работы всегда совпадают с ней. false: мешает уже внесённая оплата */
+function syncJob(j,remove){
+  var keep=state.clients.map(function(c){return [c,c.debts,c.payments];}), exp=state.expenses;
+  function other(x){ return x.jobId!==j.id; }
+  state.clients.forEach(function(c){ c.debts=c.debts.filter(other); c.payments=c.payments.filter(other); });
+  state.expenses=exp.filter(other);
+  var c=byId(state.clients,j.clientId), v=num(j.price), note=jobLabel(j);
+  if(!remove&&v>0){
+    if(j.pay==="exp") state.expenses.unshift({id:j.id+"e",jobId:j.id,cat:"Материал",amount:v,date:j.date,note:join(note,jobWho(j)),carId:j.carId||""});
+    else if(c){ c.debts.push({id:j.id+"d",jobId:j.id,amount:v,date:j.date,note:note});
+      if(j.pay==="paid") c.payments.push({id:j.id+"p",jobId:j.id,amount:v,date:j.date,note:note,carId:j.carId||""}); }
+  }
+  var bad=keep.some(function(k){ return sum(k[0].payments)>sum(k[0].debts)+.001; });
+  if(bad){ keep.forEach(function(k){k[0].debts=k[1];k[0].payments=k[2];}); state.expenses=exp; }
+  return !bad;
+}
+var PAIDMSG="По этой работе уже есть оплата. Сначала исправьте оплату у клиента";
+/* o: новые значения. Возвращает запись или null */
+function putJob(j,o){ var was=j&&Object.assign({},j), n=!j; if(n) j={id:uid()}; Object.assign(j,o);
+  if(!syncJob(j)){ Object.keys(j).forEach(function(k){delete j[k];}); Object.assign(j,was); toast(PAIDMSG); return null; }
+  if(n) state.jobs.unshift(j); return j; }
+function dropJob(j){ if(!syncJob(j,true)){ toast(PAIDMSG); return false; } state.jobs=state.jobs.filter(function(x){return x!==j;}); return true; }
+function getClient(name){ name=name.trim(); if(!name) return null; var c=state.clients.find(function(x){return x.name.toLowerCase()===name.toLowerCase();}); 
+  if(!c){ c={id:uid(),name:name,phone:"",due:"",note:"",debts:[],payments:[]}; state.clients.unshift(c); } return c; }
+
+function jobForm(j,pre){ var n=!j; j=j||Object.assign({date:view==="work"?workDay:defDate(),kind:"Щебень",qty:1,dir:"out"},pre); var pay=j.pay||defaultPay(j.kind,j.dir), touched=!n||!!j.pay;
+  openSheet('<h3>'+(n?'Новая работа':'Исправить работу')+'</h3>'+two(select("Дали или взяли","f_dir",[["out","Дали"],["in","Взяли"]],j.dir),select("Что","f_kind",kinds().map(function(k){return [k,kindName(k)];}).concat([["*","Другое…"]]),j.kind))+'<div hidden id="f_own">'+field("Название","f_kind2","",'placeholder="Напр. бетон"')+'</div>'+
+    '<div class="field"><label for="f_who">Кому или у кого</label><input id="f_who" list="f_whol" autocomplete="off" value="'+esc(jobWho(j))+'" placeholder="Имя клиента, можно нового"><datalist id="f_whol">'+state.clients.map(function(c){return '<option value="'+esc(c.name)+'">';}).join("")+'</datalist></div>'+
+    two(sumField("Контейнеров","f_qty",j.qty),sumField("Цена за всё","f_amt",j.price||""))+select("Кто платит","f_pay",PAYS,pay)+dateField("Дата","f_date",j.date)+
+    (state.workers.length?select("Кто возил","f_man",[["","Не указан"]].concat(state.workers.filter(function(w){return w.active||w.id===j.workerId;}).map(function(w){return [w.id,w.name];})),j.workerId):"")+carField(j.carId,"На какой машине")+field("Заметка","f_note",j.note,'placeholder="Адрес или детали"')+buttons(null,n?"":"Удалить запись"),function(s){
+    var kd=s.querySelector("#f_kind"), dr=s.querySelector("#f_dir"), pp=s.querySelector("#f_pay"); pp.onchange=function(){touched=true;};
+    kd.onchange=dr.onchange=function(){ s.querySelector("#f_own").hidden=kd.value!=="*"; if(!touched) pp.value=defaultPay(kd.value,dr.value); };
+    onSave(s,function(){
+      var kind=val("f_kind"), q=money(val("f_qty")), v=money(val("f_amt")), who=val("f_who"), pay=val("f_pay");
+      if(kind==="*"){ kind=val("f_kind2").slice(0,30); if(!kind){ toast("Напишите, что везли"); return; } kind=kind.charAt(0).toUpperCase()+kind.slice(1); if(kinds().indexOf(kind)<0) state.settings.kinds=(state.settings.kinds||[]).concat(kind); }
+      if(!q){ toast("Сколько контейнеров?"); return; } if(v===null){ toast("Цена должна быть числом"); return; }
+      if(v&&pay!=="exp"&&!who){ toast("Напишите, кто платит"); return; }
+      var o={date:val("f_date")||todayISO(),kind:kind,dir:val("f_dir"),qty:q,price:v,pay:pay,note:val("f_note"),who:who,clientId:""};
+      if(s.querySelector("#f_man")) o.workerId=val("f_man"); if(s.querySelector("#f_car")) o.carId=val("f_car");
+      if(who){ var c=pay==="exp"?state.clients.find(function(x){return x.name.toLowerCase()===who.toLowerCase();}):getClient(who); if(c) o.clientId=c.id; }
+      if(!putJob(n?null:j,o)) return; workDay=o.date; hideSheet(); done("Сохранено"); });
+    onDel(s,function(){ confirmSheet("Удалить: "+jobLabel(j)+(jobWho(j)?", "+jobWho(j):"")+"?",function(){ if(dropJob(j)) done("Удалено"); }); });
+  }); }
+function quickJob(v){ var q=String(qa.qty||"").trim()?money(qa.qty):1, who=(qa.name||"").trim(), date=qa.date||todayISO();
+  if(!q){ toast("Сколько контейнеров?"); return; } if(v===null){ toast("Цена должна быть числом"); return; }
+  var pay=defaultPay(qa.kind,qa.dir); if(!who&&!(pay==="exp")){ toast(qa.dir==="out"?"Напишите, кому":"Напишите, у кого"); return; }
+  var c=byId(state.clients,qa.who)||(pay==="exp"?state.clients.find(function(x){return x.name.toLowerCase()===who.toLowerCase();}):getClient(who));
+  putJob(null,{date:date,kind:qa.kind,dir:qa.dir,qty:q,price:v,pay:pay,who:who,clientId:c?c.id:"",note:""});
+  month=monthKey(date); workDay=date; qa={type:"job",kind:qa.kind,dir:qa.dir,qty:"",date:date===defDate()?"":date}; done("Работа записана"); }
+
+function jobTable(l,title,showDate){
+  l=l.slice().sort(newest); function t(d){ return n0(sum(l.filter(function(j){return j.dir===d;}),function(j){return j.qty;})); }
+  return tbl(title,["Кому, что","Дали","Взяли","Цена"],l.map(function(j){ var w=byId(state.workers,j.workerId);
+    return tr(act("editJob",j.id),[cell(jobWho(j)||kindName(j.kind),join(showDate?shortD(j.date):"",jobWho(j)?kindName(j.kind):"",w?w.name:"",carName(j.carId),j.note)),[j.dir==="out"?n0(j.qty):""],[j.dir==="in"?n0(j.qty):""],[j.price?n0(j.price):"",j.pay==="debt"?"red":j.pay==="paid"?"green":""]]); }),["Всего",t("out"),t("in"),n0(sum(l,function(j){return j.price;}))],"Записей нет"); }
+function kindTotals(l){ var out="", ks=kinds(); l.forEach(function(j){ if(ks.indexOf(j.kind)<0) ks.push(j.kind); });
+  ks.forEach(function(k){ var a=l.filter(function(j){return j.kind===k;}); if(a.length){ var g=sum(a.filter(function(j){return j.dir==="out";}),function(j){return j.qty;}), t=sum(a.filter(function(j){return j.dir==="in";}),function(j){return j.qty;}); out+=kv(esc(kindName(k)),(g?"дали "+n0(g):"")+(g&&t?", ":"")+(t?"взяли "+n0(t):"")); } });
+  return out; }
+function todayCard(){ var l=state.jobs.filter(function(j){return j.date===todayISO();}); if(!state.jobs.length) return "";
+  return '<section class="card set tap" role="button" tabindex="0" style="margin-bottom:12px"'+act("today")+'><h3>Сегодня</h3>'+(l.length?kindTotals(l):'<p style="margin:0">Работы пока не записаны</p>')+'</section>'; }
+VIEWS.work=function(){
+  var h=head("Работа","addJob","Записать")+'<div class="seg" style="background:var(--surface);border:1px solid var(--line)">'+[["day","За день"],["month","За месяц"]].map(function(m){return '<button class="'+(m[0]===workMode?'on':'')+'" aria-pressed="'+(m[0]===workMode)+'"'+act("workMode",m[0])+'>'+m[1]+'</button>';}).join("")+'</div>', l;
+  if(workMode==="day"){ l=state.jobs.filter(function(j){return j.date===workDay;}); var t=todayISO(), d=parseD(workDay);
+    h+='<div class="month"><button'+act("day",-1)+' aria-label="Прошлый день">'+ic("left")+'</button><b>'+(workDay===t?"Сегодня, ":"")+d.toLocaleDateString("ru-RU",{day:"numeric",month:"long"})+'</b><button'+act("day",1)+' aria-label="Следующий день"'+(workDay>=shiftDay(t,1)?" disabled":"")+'>'+ic("right")+'</button></div>'+
+      (l.length?'<div class="card set">'+kindTotals(l)+kv("Всего контейнеров",n0(sum(l,function(j){return j.qty;})),"total")+'</div>':'')+jobTable(l,"Записи за день");
+  } else { l=state.jobs.filter(inMonth(month)); var days={}; l.forEach(function(j){ (days[j.date]=days[j.date]||[]).push(j); });
+    function q(a,f){ return n0(sum(a.filter(f),function(j){return j.qty;})); }
+    var cols=[["Щебень",function(j){return j.kind==="Щебень";}],["Песок",function(j){return j.kind==="Песок";}],["Мусор",function(j){return j.kind==="Мусор";}],["Другое",function(j){return ["Щебень","Песок","Мусор"].indexOf(j.kind)<0;}]];
+    h+=monthBar()+(l.length?'<div class="card set">'+kindTotals(l)+kv("Всего контейнеров",n0(sum(l,function(j){return j.qty;})),"total")+'</div>':'')+
+      tbl("Контейнеры по дням",["День"].concat(cols.map(function(c){return c[0];})),Object.keys(days).sort().reverse().map(function(d){ return tr(act("openDay",d),[[esc(shortD(d))]].concat(cols.map(function(c){return [q(days[d],c[1])];}))); }),["Всего"].concat(cols.map(function(c){return q(l,c[1]);})),"Записей нет"); }
+  var st=state.clients.map(function(c){return [c,standing(c.id)];}).filter(function(x){return x[1]>0;});
+  return h+(st.length?tbl("Где стоят контейнеры",["Клиент","Сколько"],st.map(function(x){return tr(act("client",x[0].id),[cell(x[0].name,x[0].note),[n0(x[1])]]);}),["Всего",n0(sum(st,function(x){return x[1];}))]):"");
+};
+function shiftDay(d,n){ var x=parseD(d); x.setDate(x.getDate()+n); return iso(x); }
+Object.assign(ACT,{
+  addJob:function(){ if(view==="home") view="work"; jobForm(null,view==="work"?{date:workDay}:{}); }, editJob:function(id){ jobForm(byId(state.jobs,id)); }, jobFor:function(id){ jobForm(null,{who:client(id).name}); },
+  day:function(n){ workDay=shiftDay(workDay,+n); render(true); }, openDay:function(d){ workDay=d; workMode="day"; render(); }, workMode:function(m){ workMode=m; render(true); },
+  today:function(){ workDay=todayISO(); workMode="day"; nav("work"); },
+  qdir:function(d){ quickKeep(); qa.dir=d; render(true); }, qkind:function(k){ quickKeep(); qa.kind=k; if(k==="Мусор") qa.dir="in"; render(true); }
+});
+
+/* ---------- понимание фраз. Всё считается на устройстве, без интернета ---------- */
+function norm(t){ return String(t).toLowerCase().replace(/ё/g,"е").replace(/(\d)[.,](\d{3})(?!\d)/g,"$1$2").replace(/(\d)\s*(₽|֏|\$|€|р\.|руб)/g,"$1 руб").replace(/(\d)([а-яa-z])/g,"$1 $2").replace(/[^а-яa-z0-9, ]/g," ").replace(/,(?!\d)/g," ").trim().split(/\s+/).filter(Boolean); }
+var NW=[[/^од(ин|на|но|ну|ного|ной|ному|ним)$/,1],[/^дв(а|е|ух|ум)$/,2],[/^тр(и|ех|ем)$/,3],[/^четыр(е|ех|ем)$/,4],[/^пят(ь|и)$/,5],[/^шест(ь|и)$/,6],[/^сем(ь|и)$/,7],[/^вос(емь|ьми)$/,8],[/^девят(ь|и)$/,9],[/^десят(ь|и)$/,10],[/^одиннадцат(ь|и)$/,11],[/^двенадцат(ь|и)$/,12],[/^тринадцат(ь|и)$/,13],[/^четырнадцат(ь|и)$/,14],[/^пятнадцат(ь|и)$/,15],[/^шестнадцат(ь|и)$/,16],[/^семнадцат(ь|и)$/,17],[/^восемнадцат(ь|и)$/,18],[/^девятнадцат(ь|и)$/,19],[/^двадцат(ь|и)$/,20],[/^тридцат(ь|и)$/,30],[/^сорока?$/,40],[/^пят(ь|и)десяти?$/,50],[/^шест(ь|и)десяти?$/,60],[/^сем(ь|и)десяти?$/,70],[/^вос(емь|ьми)десяти?$/,80],[/^девяност(о|а)$/,90],[/^ст(о|а)$/,100],[/^двести$|^двухсот$/,200],[/^триста$|^трехсот$/,300],[/^четыреста$|^четырехсот$/,400],[/^пят(ь|и)сот$/,500],[/^шест(ь|и)сот$/,600],[/^сем(ь|и)сот$/,700],[/^вос(емь|ьми)сот$/,800],[/^девят(ь|и)сот$/,900]];
+var ORD=[["перв",1],["втор",2],["треть",3],["четверт",4],["пят",5],["шест",6],["седьм",7],["восьм",8],["девят",9],["десят",10],["одиннадцат",11],["двенадцат",12],["тринадцат",13],["четырнадцат",14],["пятнадцат",15],["шестнадцат",16],["семнадцат",17],["восемнадцат",18],["девятнадцат",19],["двадцат",20],["тридцат",30]];
+var MON=["январ","феврал","март","апрел","ма","июн","июл","август","сентябр","октябр","ноябр","декабр"];
+function numWord(w){ for(var i=0;i<NW.length;i++) if(NW[i][0].test(w)) return NW[i][1]; return 0; }
+function mult(w){ return /^(тысяч[аиу]?|тысячей|тысячами|тыщ[аиу]?|тыс|к)$/.test(w)?1000:/^(миллион(а|ов)?|млн|лям(а|ов)?)$/.test(w)?1e6:0; }
+function isUnit(w){ return /^(контейнер|бункер|рейс|кузов|ходк|машин)/.test(w||""); }
+function isCur(w){ return /^(руб|драм|доллар|евро|тенге|гривен|гривн|сум$|р$)/.test(w||""); }
+
+/* Числа во фразе: {v, from, to, qty, cash, per} */
+function numbers(w,used){ var out=[];
+  for(var i=0;i<w.length;){ if(used[i]){ i++; continue; }
+    var a=i, total=0, c=0, last=1e9, any=false, big=false, m;
+    while(i<w.length&&!used[i]){ var t=w[i], v;
+      if(/^\d+(,\d+)?$/.test(t)){ if(any&&(c||last<1e9)) break; var d=t; i++; while(d.length<=9&&!/,/.test(d)&&/^\d{3}$/.test(w[i]||"")&&/^\d{1,3}(\d{3})*$/.test(d)&&d!=="0") d+=w[i++]; c=Number(d.replace(",",".")); any=true; last=0; continue; }
+      if(/^полтор(а|ы)$/.test(t)&&!any){ c=1.5; any=true; last=0; i++; continue; }
+      if(/^пар(а|у)$/.test(t)&&!any){ c=2; any=true; last=0; i++; continue; }
+      if(t==="полмиллиона"&&!any){ total=5e5; any=big=true; i++; break; }
+      if((m=mult(t))){ if(t==="к"&&!any) break; total+=(c||1)*m; c=0; last=1e9; any=big=true; i++; if(m===1000) last=1000; continue; }
+      v=numWord(t); if(!v) break; var mag=v<20&&v>9?10:v<10?1:v<100?10:100; if(mag>=last) break; c+=v; last=v<20?0:mag; any=true; i++;
+    }
+    if(!any){ i=a+1; continue; }
+    v=total+c; var n={v:r2(v),from:a,to:i};
+    if(isUnit(w[i])) n.qty=true; else if(isCur(w[i])){ n.cash=true; used[i]=1; } else if(big||v>=100) n.cash=true;
+    n.sure=big||v>=1000||isCur(w[i]); n.per=w[a-1]==="по"; out.push(n); for(var k=a;k<i;k++) used[k]=1; }
+  return out; }
+
+/* Дата: сегодня, вчера, «двадцать восьмого», «28 декабря» */
+function spokenDate(w,used){ var t=todayISO();
+  for(var i=0;i<w.length;i++){ var x={"сегодня":0,"вчера":-1,"позавчера":-2}[w[i]]; if(x!==undefined){ used[i]=1; return shiftDay(t,x); }
+    var d=0,a=i; ORD.forEach(function(o){ if(w[i]===o[0]+"ого"||w[i]===o[0]+"его") d=o[1]; });
+    if(d&&d<10&&i&&!used[i-1]&&(numWord(w[i-1])===20||numWord(w[i-1])===30)){ d+=numWord(w[i-1]); a=i-1; }
+    var mi=-1; if(!d&&/^\d{1,2}$/.test(w[i])) d=+w[i]; else if(!d) continue;
+    MON.forEach(function(m,k){ if((w[i+1]||"").indexOf(m)===0&&(m!=="ма"||/^ма[яй]$/.test(w[i+1]))) mi=k; });
+    if(/^\d/.test(w[i])&&mi<0&&!/^числа/.test(w[i+1]||"")) continue; if(d<1||d>31) continue;
+    var n=new Date(), y=n.getFullYear(), r=new Date(y,mi<0?n.getMonth():mi,d); if(iso(r)>t) r=mi<0?new Date(y,n.getMonth()-1,d):new Date(y-1,mi,d);
+    for(var k=a;k<=i;k++) used[k]=1; if(mi>=0||/^числа/.test(w[i+1]||"")) used[i+1]=1; return iso(r); }
+  return ""; }
+
+/* ----- имена ----- */
+var LAT={a:"а",b:"б",c:"к",d:"д",e:"е",f:"ф",g:"г",h:"х",i:"и",j:"ж",k:"к",l:"л",m:"м",n:"н",o:"о",p:"п",q:"к",r:"р",s:"с",t:"т",u:"у",v:"в",w:"в",x:"кс",y:"и",z:"з"};
+function cyr(t){ return t.replace(/sh/g,"ш").replace(/ch/g,"ч").replace(/yo/g,"йо").replace(/ya/g,"я").replace(/yu/g,"ю").replace(/[a-z]/g,function(c){return LAT[c];}); }
+function stem(t){ var s=t.replace(/(ому|ему|ого|его|ыми|ими|ами|ой|ей|ым|им|ом|ем|ам|у|ю|а|я|е|и|ы|о|й|ь)$/,""); return s.length>=3?s:t; }
+function lev(a,b){ var p=[],i,j; for(j=0;j<=b.length;j++) p[j]=j; for(i=1;i<=a.length;i++){ var q=[i]; for(j=1;j<=b.length;j++) q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=q; } return p[b.length]; }
+function like(a,b){ if(a===b) return 1; a=stem(a); b=stem(b); if(a===b) return .95; var m=Math.max(a.length,b.length); if(Math.min(a.length,b.length)<4||a[0]!==b[0]&&m<6) return 0; var d=lev(a,b); return d===1?.8:d===2&&m>=7?.7:0; }
+/* Возвращает лучшие совпадения: [{x, at:[...], nom}] */
+function findName(w,used,list,get){ var best=0,res=[];
+  list.forEach(function(x){ var words=norm(cyr(norm(get(x)).join(" "))).filter(function(t){return t.length>=3&&!/^(ооо|зао|чп|ип)$/.test(t);}), s=0, at=[], nom=true;
+    words.forEach(function(n){ var b=0,k=-1; w.forEach(function(t,i){ if(used[i]||STOP.test(t)||at.indexOf(i)>=0) return; var v=like(cyr(t),n); if(v>b){ b=v; k=i; } }); if(k>=0){ s+=b; at.push(k); if(w[k]!==n&&cyr(w[k])!==n) nom=false; } });
+    if(!s) return; if(s>best+.01){ best=s; res=[]; } if(s>=best-.01) res.push({x:x,at:at,nom:nom}); });
+  return res; }
+function mark(used,m){ m.at.forEach(function(i){used[i]=1;}); }
+var STOP=/^(и|а|в|во|на|с|со|за|по|у|к|ко|от|до|из|для|под|о|об|не|ну|вот|это|там|тут|еще|уже|всего|мы|я|он|она|они|нам|нас|мне|ему|ей|им|его|ее|их|был|была|было|есть|надо|нужно|сделай|запиши|записать|добавь|добавить|пожалуйста|работа|работу|рейс\w*|новый|новая|новую|новое|клиент\w*|водител\w*|рабоч\w*|работник\w*|машин\w*|контейнер[а-я]*|бункер[а-я]*|пуст[а-я]*|полн[а-я]*|сразу|наличн[а-я]*|деньг[а-я]*|денег|сумм[а-я]*|руб[а-я]*|драм[а-я]*|цен[а-я]*|стоит|каждый|каждая|итого|всем|кому|сколько|долг[а-я]*|долж[а-я]*|последн[а-я]*|запис[а-я]*|потом|затем|также|плюс|хорошо|давай|так|что|как|тоже|утром|вечером|днем|штук[а-я]*|расход[а-я]*|доход[а-я]*|зарплат[а-я]*|аванс[а-я]*|штраф[а-я]*)$/;
+var V={out:/^(дал[аи]?|отдали|привез(ли|ла)?|отвез(ли|ла)?|завез(ли|ла)?|доставил[аи]?|поставил[аи]?|отправил[аи]?|выгрузил[аи]?|продал[аи]?|отгрузил[аи]?|довез(ли)?|дать|дай|привезти|отвезти|поставить)$/,
+  inn:/^(взял[аи]?|забрал[аи]?|вывез(ли|ла)?|увез(ли|ла)?|убрал[аи]?|купил[аи]?|загрузил[аи]?|получил[аи]?|забрать|вывезти|взять|принял[аи]?)$/,
+  swap:/^(поменял[аи]?|заменил[аи]?|сменил[аи]?|замен[ау]|обмен)$/, pay:/^(заплатил[аи]?|оплатил[аи]?|уплатил[аи]?|вернул[аи]?|перевел[аи]?|перечислил[аи]?|отдал[аи]?|оплат[ау]|рассчитал(ся|ась|ись)|расчитал(ся|ась)|принес(ла|ли)?|погасил[аи]?)$/};
+var KW=[[/^щеб[а-я]*|^щибен|^щебн/,"Щебень"],[/^пес(ок|ка|ку|ком|очек)$|^песк(а|у|ом)$/,"Песок"],[/^мусор[а-я]*$/,"Мусор"],[/^грунт[а-я]*$|^земл[яиюе]$/,"Грунт"]];
+var CW=[[/^(топлив|бензин|солярк|соляр|дизел|заправ|дизтоплив)/,"Топливо"],[/^(ремонт|запчаст|масло$|масла$|шин[аыу]|колес|починил)/,"Ремонт"],[/^аренд/,"Аренда"],[/^материал/,"Материал"]];
+/* «Армену» → «Армен», «у Саши» → «Саша» */
+function nominative(t,prev){ var r=t; if(prev==="у"||prev==="от"||prev==="для"){ r=/[^аеиоуыэюя]а$/.test(t)?t.slice(0,-1):/я$/.test(t)&&/[еиао]я$/.test(t)?t.slice(0,-1)+"й":/[иы]$/.test(t)?t.slice(0,-1)+"а":t; }
+  else if(/ею$|аю$|ию$/.test(t)) r=t.slice(0,-1)+"й"; else if(/[^аеиоуыэюя]у$/.test(t)) r=t.slice(0,-1); else if(/[^аеиоуыэюя]е$/.test(t)) r=t.slice(0,-1)+"а";
+  return r.charAt(0).toUpperCase()+r.slice(1); }
+function hasV(w,re){ return w.findIndex(function(t){return re.test(t);}); }
+
+/* Разбор одной фразы в действие. ctx: что уже известно из соседней части фразы */
+function parseOne(w,ctx){
+  var used={}, date=spokenDate(w,used), kind="", i, cat="";
+  w.forEach(function(t,k){ KW.forEach(function(r){ if(r[0].test(t)){ if(!kind) kind=r[1]; used[k]=1; } }); CW.forEach(function(r){ if(r[0].test(t)){ cat=cat||r[1]; used[k]=1; } }); });
+  (state.settings.kinds||[]).forEach(function(k){ w.forEach(function(t,n){ if(!kind&&!used[n]&&like(t,k.toLowerCase())>=.8){ kind=k; used[n]=1; } }); });
+  var iOut=hasV(w,V.out), iIn=hasV(w,V.inn), iSwap=hasV(w,V.swap), iPay=hasV(w,V.pay); [iOut,iIn,iSwap,iPay].forEach(function(k){ if(k>=0) used[k]=1; });
+  var nums=numbers(w,used), box=w.some(function(t){return /^(контейнер|бункер)/.test(t);}), qn=nums.find(function(n){return n.qty;}), cash=nums.find(function(n){return n.cash;});
+  var salW=w.some(function(t){return /^(зарплат|аванс|получк)/.test(t);}), adv=w.some(function(t){return /^аванс/.test(t);}), fine=w.some(function(t){return /^штраф|^оштраф/.test(t);}), debtW=w.some(function(t){return /^(долг|должен|должна|должны|занял|одолжил)/.test(t);}), now=w.some(function(t){return /^(сразу|налич|оплачен|рассчитал|расчитал)/.test(t);});
+  w.forEach(function(t,k){ if(/^(занял|одолжил|оплачен|оштраф|получк|потратил|заработал|пришл|приход)/.test(t)) used[k]=1; });
+  var isJob=kind||(box&&(iOut>=0||iIn>=0||iSwap>=0||qn))||(ctx&&ctx.job&&(qn||nums.length));
+  if(isJob&&iPay>=0&&cash&&!qn&&!now&&!/^отдали$/.test(w[iPay])) isJob=false; // «заплатил за щебень 20 тысяч» это оплата
+  // машины, работники, клиенты
+  var car=findName(w,used,state.cars,function(c){return c.name;}); car=car.length&&state.cars.length?car[0]:null; if(car) mark(used,car);
+  var cl=findName(w,used,state.clients,function(c){return c.name;}), wk=findName(w,used,state.workers.filter(function(x){return x.active;}),function(c){return c.name;});
+  if(wk.length&&cl.length&&wk[0].at.some(function(k){return cl[0].at.indexOf(k)>=0;})){ // одно слово подходит и клиенту, и работнику
+    if(salW||fine||(isJob&&wk[0].nom&&iOut>=0)) cl=[]; else wk=[]; }
+  if(cl.length) mark(used,cl[0]); if(wk.length) mark(used,wk[0]);
+  // новое имя
+  var free=[]; w.forEach(function(t,k){ if(!used[k]&&!STOP.test(t)&&/^[а-яa-z]{2,}$/.test(t)) free.push(k); });
+  function fresh(){ if(!free.length) return null; var k=free.find(function(k){return /^(у|от|для|кому)$/.test(w[k-1]||"");}); if(k===undefined) k=free.find(function(k){return /[уюе]$/.test(w[k]);}); if(k===undefined) k=free[0];
+    var p=w[k-1], nm=[nominative(w[k],p)]; if(free.indexOf(k+1)>=0) nm.push(nominative(w[k+1],p)); return {name:nm.join(" "),nom:nominative(w[k],p).toLowerCase()===w[k],at:k}; }
+  function who(){ if(cl.length>1) return {many:cl.map(function(c){return c.x.id;})}; if(cl.length) return {id:cl[0].x.id,nom:cl[0].nom}; return fresh(); }
+  var note=free.map(function(k){return w[k];}).join(" "), man=wk.length?wk[0].x.id:"", carId=car?car.x.id:"", base={date:date||(ctx&&ctx.date)||todayISO(),carId:carId};
+  function act1(o){ return Object.assign({},base,o); }
+
+  if(isJob){
+    var rest=nums.filter(function(n){return n!==qn&&n!==cash;}); if(!qn) qn=rest.shift(); if(!cash&&rest.length) cash=rest[0];
+    var q=qn?qn.v:1, p=who(), dir=iIn>=0&&(iOut<0||iIn<iOut)?"in":iOut>=0||/^отдал/.test(w[iPay]||"")?"out":ctx&&ctx.dir?ctx.dir:kind==="Мусор"?"in":"out";
+    var afterU=p&&p.at===undefined&&cl.length?/^(у|от)$/.test(w[Math.min.apply(null,cl[0].at)-1]||""):p&&/^(у|от)$/.test(w[p.at-1]||"");
+    if(dir==="in"&&iIn>=0&&p&&p.nom&&!afterU&&kind!=="Мусор"&&/^(взял|взяла|забрал|забрала|купил|купила|получил|получила|увез|вывез)$/.test(w[iIn])) dir="out"; // «Армен взял песок»: мы дали
+    var price=cash?r2(cash.per?cash.v*q:cash.v):0;
+    if(iSwap>=0) return [act1({a:"job",kind:"Мусор",dir:"in",qty:q,who:p,price:price,pay:now?"paid":"debt",workerId:man}),act1({a:"job",kind:"Контейнер",dir:"out",qty:q,who:p,price:0,pay:"debt",workerId:man})];
+    kind=kind||(ctx&&ctx.kind)||"Контейнер"; var buy=/^купил/.test(w[iIn]||"")&&dir==="in";
+    return [act1({a:"job",kind:kind,dir:dir,qty:q,who:p,price:price,small:cash&&!cash.sure&&!cash.per,pay:now?"paid":buy?"exp":defaultPay(kind,dir),workerId:man})];
+  }
+  var m=cash||nums[0], v=m?m.v:0, small=m&&!m.sure, c=who(), nomC=c&&c.nom;
+  if(fine&&man) return [act1({a:"fine",workerId:man,v:v,small:small,note:note})];
+  if(fine) return [act1({a:"exp",cat:"Штраф",v:v,small:small,note:note})];
+  if(man&&!cl.length&&!cat&&(salW||iPay>=0||iOut>=0||v)) return [act1({a:"sal",workerId:man,v:v,small:small,adv:adv})];
+  if(salW) return [{a:"no",say:"Не нашёл такого работника"+(note?": "+note:"")+". Примите его в разделе «Работники»."}];
+  if(iPay>=0&&cl.length&&nomC!==false) return [act1({a:"pay",who:c,v:v,all:!v&&/^ра(с)?считал/.test(w[iPay]),small:small})];
+  if(iPay>=0&&cl.length&&!cat&&/^(оплат|от)/.test(w[iPay])||iPay>=0&&cl.length&&/^(от|у)$/.test(w[Math.min.apply(null,cl[0].at)-1]||"")) return [act1({a:"pay",who:c,v:v,small:small})];
+  if(debtW&&c) return [act1({a:"debt",who:c,v:v,small:small})];
+  if(cat) return [act1({a:"exp",cat:cat,v:v,small:small,note:note||(cl.length?cl[0].x.name:"")})];
+  if(w.some(function(t){return /^(потратил|расход|купил)/.test(t);})) return [act1({a:"exp",cat:"Прочее",v:v,small:small,note:note||(car?"":"")})];
+  if(w.some(function(t){return /^(доход|заработал|пришл|приход)/.test(t);})||(iIn>=0&&/^получил/.test(w[iIn])&&!cl.length)) return [act1({a:"inc",v:v,small:small,note:note})];
+  if(iIn>=0&&/^получил/.test(w[iIn])&&cl.length) return [act1({a:"pay",who:c,v:v,small:small})];
+  if(iPay>=0&&c&&c.at!==undefined&&c.nom&&v) return [{a:"no",say:"Клиента «"+c.name+"» нет в списке, поэтому оплату записать некуда."}];
+  if(iPay>=0&&v) return [act1({a:"exp",cat:"Прочее",v:v,small:small,note:note||(cl.length?cl[0].x.name:"")})];
+  if((iIn>=0||iOut>=0)&&c&&v) return [act1({a:/^дал[а]?$/.test(w[iOut]||"")&&nomC?"pay":"debt",who:c,v:v,small:small})];
+  return null;
+}
+/* Вся фраза: команда, вопрос или одна либо несколько записей */
+function parseVoice(text){ var w=norm(text), s=" "+w.join(" ")+" "; if(!w.length) return [];
+  if(/^ (отмени|отменить|отмена|верни назад|не надо|неправильно) /.test(s)) return [{a:"undo"}];
+  if(/ (удали|удалить|сотри|убери) /.test(s)) return [Object.assign({a:"del"},target(w))];
+  if(/ (исправь|исправить|измени|изменить|поправь|переделай|поменяй) /.test(s)&&(/ (последн|запис|долг|оплат|расход|цен|сумм)/.test(s)||/ на /.test(s))) return [parseEdit(w)];
+  if(/ (сколько|кто|покажи|какой|какая|скажи|где) /.test(s)&&!/ (дал|дали|взял|взяли|привез|забрал|отвез)[а-я]* .*(тысяч|\d{3})/.test(s)) return [ask(w,s)];
+  var o=/ (открой|открыть) /.test(s)&&[["таблиц","table"],["работ","work"],["клиент","clients"],["расход","expenses"],["машин","cars"],["отчет","reports"],["настройк","settings"],["главн","home"]].find(function(x){return s.indexOf(" "+x[0])>=0;}); if(o) return [{a:"open",v:/ работник/.test(s)?"workers":o[1]}];
+  // «Армену два щебня и Давиду один песок»
+  var parts=[[]]; w.forEach(function(t){ if(/^(и|потом|затем|также|плюс)$/.test(t)) parts.push([]); else parts[parts.length-1].push(t); }); parts=parts.filter(function(p){return p.length;});
+  if(parts.length>1){ var res=[],ctx=null,ok=true; parts.forEach(function(p){ var r=ok&&parseOne(p,ctx); if(!r||r[0].a==="no"){ ok=false; return; } var full=r[0].a==="job"||r[0].v; if(!full){ ok=false; return; } res=res.concat(r); ctx={job:r[0].a==="job",dir:r[0].dir,date:r[0].date,kind:r[0].kind}; });
+    if(ok){ var last=null; res.forEach(function(r){ if("who" in r){ if(r.who) last=r.who; else r.who=last; } }); last=null; res.slice().reverse().forEach(function(r){ if("who" in r){ if(r.who) last=r.who; else r.who=last; } }); return res; } }
+  return parseOne(w)||[{a:"no",say:""}]; }
+
+/* ----- поиск записи для правки ----- */
+function allEntries(){ var l=[]; state.jobs.forEach(function(j){l.push({t:"job",x:j,cid:j.clientId});});
+  state.clients.forEach(function(c){ c.debts.forEach(function(d){ if(!d.jobId) l.push({t:"debt",x:d,cid:c.id,c:c}); }); c.payments.forEach(function(d){ if(!d.jobId) l.push({t:"pay",x:d,cid:c.id,c:c}); }); });
+  state.expenses.forEach(function(e){ if(!e.jobId) l.push({t:e.workerId?"sal":"exp",x:e,w:e.workerId}); }); state.incomes.forEach(function(e){l.push({t:"inc",x:e});}); state.workers.forEach(function(w){w.fines.forEach(function(f){l.push({t:"fine",x:f,w:w.id,man:w});});});
+  return l.filter(function(e){return /^[a-z0-9]{12,}$/.test(e.x.id);}).sort(function(a,b){return parseInt(b.x.id.slice(0,8),36)-parseInt(a.x.id.slice(0,8),36);}); }
+function target(w,till){ var head=till===undefined?w:w.slice(0,till), used={}, date=spokenDate(head,used), s=" "+head.join(" "), kind=""; head.forEach(function(t){ KW.forEach(function(r){ if(r[0].test(t)) kind=r[1]; }); });
+  var c=findName(head,used,state.clients,function(x){return x.name;}), k=findName(head,used,state.workers,function(x){return x.name;});
+  var type=/ оплат/.test(s)?"pay":/ долг/.test(s)?"debt":/ расход/.test(s)?"exp":/ доход/.test(s)?"inc":/ (зарплат|аванс)/.test(s)?"sal":/ штраф/.test(s)?"fine":kind||/ (контейнер|работ)/.test(s)?"job":"";
+  return {hit:allEntries().find(function(e){ return (!type||e.t===type)&&(!c.length||e.cid===c[0].x.id)&&(c.length||!k.length||e.w===k[0].x.id||e.x.workerId===k[0].x.id)&&(!kind||e.x.kind===kind)&&(!date||e.x.date===date); })}; }
+function parseEdit(w){ var na=w.lastIndexOf("на"); if(na<0) na=w.findIndex(function(t){return numWord(t)||mult(t)||/^\d/.test(t);}); if(na<0) return {a:"no",say:"Скажите, на что исправить. Например: «Исправь последнюю на сорок тысяч»."};
+  var t=target(w,na), tail=w.slice(w[na]==="на"?na+1:na), used={}, r={a:"edit",hit:t.hit}; if(!t.hit) return r;
+  var d=spokenDate(tail,used); if(d) r.date=d; tail.forEach(function(x,k){ KW.forEach(function(q){ if(q[0].test(x)){ r.kind=q[1]; used[k]=1; } }); });
+  numbers(tail,used).forEach(function(n){ if(t.hit.t==="job"&&(n.qty||!n.cash)) r.qty=n.v; else { r.v=n.v; r.small=!n.sure; } });
+  if(t.hit.t==="job"||t.hit.t==="debt"||t.hit.t==="pay"){ var c=findName(tail,used,state.clients,function(x){return x.name;}); if(c.length===1) r.client=c[0].x.id; }
+  return r; }
+
+/* ----- вопросы ----- */
+function ask(w,s){ var used={}, date=spokenDate(w,used), today=todayISO(), c=findName(w,used,state.clients,function(x){return x.name;}), k=findName(w,used,state.workers,function(x){return x.name;}), kind=""; w.forEach(function(t){ KW.forEach(function(r){ if(r[0].test(t)) kind=r[1]; }); });
+  function say(t){ return {a:"say",say:t}; } var inM=/ (месяц|всего)/.test(s), m=/ прошл/.test(s)?shift(curMonth(),-1):curMonth(), when=date?dateRu(date):inM?monthRu(m).toLowerCase():"сегодня";
+  function f(x){ return date?x.date===date:inM?monthKey(x.date)===m:x.date===today; }
+  if(/ где /.test(s)||(/ контейнер/.test(s)&&/ (стоит|стоят|осталось) /.test(s))){ var l=state.clients.filter(function(x){return (!c.length||x.id===c[0].x.id)&&standing(x.id)>0;}); return say(l.length?"Контейнеры стоят: "+l.map(function(x){return x.name+" "+n0(standing(x.id));}).join(", "):"Сейчас контейнеров ни у кого нет"); }
+  if(/ (контейнер|рейс|работ)/.test(s)||kind){ var j=state.jobs.filter(function(x){return f(x)&&(!kind||x.kind===kind)&&(!c.length||x.clientId===c[0].x.id)&&(!k.length||x.workerId===k[0].x.id);}); function q(d){return n0(sum(j.filter(function(x){return x.dir===d;}),function(x){return x.qty;})).replace("–","0");}
+    return say((c.length?c[0].x.name+", ":"")+(kind?kind+", ":"")+when+": дали "+q("out")+", взяли "+q("in")+" контейнеров"); }
+  if(k.length&&!c.length){ var p=pay(k[0].x,curMonth()); return say(k[0].x.name+": выдано "+fmt(p.paid)+", осталось "+fmt(p.left)); }
+  if(c.length>1) return say(c.map(function(x){return x.x.name+": "+fmt(remain(x.x));}).join("; "));
+  if(c.length) return say(c[0].x.name+(remain(c[0].x)>0?" должен "+fmt(remain(c[0].x)):" ничего не должен"));
+  if(/ долж| долг/.test(s)){ var o=state.clients.filter(function(x){return remain(x)>0;}).sort(function(a,b){return remain(b)-remain(a);}); return say(o.length?"Должны "+fmt(sum(o,remain))+": "+o.slice(0,8).map(function(x){return x.name+" "+n0(remain(x));}).join(", "):"Никто не должен"); }
+  if(/ (расход|потратил|ушло)/.test(s)) return say("Расходы, "+when+": "+fmt(sum(state.expenses.filter(f))));
+  if(/ (доход|пришло|заработал|получил)/.test(s)) return say("Пришло, "+when+": "+fmt(sum(receipts().filter(f))));
+  return {a:"no",say:""}; }
+
+/* ---------- выполнение ---------- */
+var voiceUndo=null, voiceOn=false, voiceText="", voiceInfo="";
+var EG=["Армену два контейнера щебня за тридцать тысяч","Забрали мусор у Давида, один контейнер","Армен заплатил двадцать тысяч","Бензин пять тысяч","Исправь последнюю на сорок тысяч","Сколько контейнеров сегодня?"];
+function clientOf(p,make){ if(!p) return null; return p.id?byId(state.clients,p.id):make?getClient(p.name):state.clients.find(function(c){return c.name.toLowerCase()===p.name.toLowerCase();}); }
+/* Записывает одно действие. Возвращает {t, s, open} или строку с причиной отказа */
+function perform(r){ var c, id=uid(), sm=shortD(r.date), fix;
+  if(r.a==="job"){ c=clientOf(r.who,r.pay!=="exp"); if(!c&&r.pay!=="exp") return "Не понял, кому или у кого";
+    var j=putJob(null,{date:r.date,kind:r.kind,dir:r.dir,qty:r.qty,price:r.price,pay:r.pay,who:c?c.name:r.who?r.who.name:"",clientId:c?c.id:"",workerId:r.workerId||"",carId:r.carId||"",note:""}); if(!j) return PAIDMSG;
+    var man=byId(state.workers,j.workerId); return {t:(j.dir==="out"?"Дали: ":"Взяли: ")+jobLabel(j)+(jobWho(j)?", "+jobWho(j):""),s:join(sm,j.price?fmt(j.price)+" ("+PAYS.find(function(p){return p[0]===j.pay;})[1].toLowerCase()+")":"без цены",man?man.name:"",carName(j.carId)),open:function(){jobForm(j);}}; }
+  if(!r.v&&!(r.a==="pay"&&r.all)) return "Не услышал сумму";
+  if(r.a==="debt"||r.a==="pay"){ c=clientOf(r.who,r.a==="debt"); if(!c) return "Не нашёл клиента"+(r.who&&r.who.name?" «"+r.who.name+"»":"");
+    var e={id:id,date:r.date,amount:r.v,note:""}; 
+    if(r.a==="pay"){ if(r.all) e.amount=remain(c); if(!(remain(c)>0)) return c.name+" сейчас ничего не должен"; if(e.amount>remain(c)) return c.name+" должен только "+fmt(remain(c))+", а сказано "+fmt(e.amount); if(r.carId||c.carId) e.carId=r.carId||c.carId; c.payments.push(e); }
+    else c.debts.push(e); recount(c); return {t:(r.a==="pay"?"Оплата: ":"Долг: ")+c.name+", "+fmt(e.amount),s:join(sm,"теперь должен "+fmt(remain(c))),open:function(){entryForm(c.id,r.a==="pay"?"payment":"debt",e,true);}}; }
+  if(r.a==="sal"){ var w=byId(state.workers,r.workerId), x={id:id,cat:"Зарплата",amount:r.v,date:r.date,forMonth:monthKey(r.date),workerId:w.id,note:(r.adv?"Аванс — ":"Зарплата — ")+w.name}; if(r.adv) x.advance=true; state.expenses.unshift(x); return {t:(r.adv?"Аванс: ":"Зарплата: ")+w.name+", "+fmt(r.v),s:join(sm,"осталось выдать "+fmt(pay(w,monthKey(r.date)).left)),open:function(){expForm(x);}}; }
+  if(r.a==="fine"){ var f=byId(state.workers,r.workerId), y={id:id,amount:r.v,date:r.date,note:r.note}; f.fines.push(y); return {t:"Штраф: "+f.name+", "+fmt(r.v),s:join(sm,r.note),open:function(){fineForm(f.id,y);}}; }
+  if(r.a==="exp"){ var z={id:id,cat:r.cat,amount:r.v,date:r.date,note:r.note||"",carId:r.carId||""}; state.expenses.unshift(z); return {t:"Расход: "+r.cat+", "+fmt(r.v),s:join(sm,r.note,carName(r.carId)),open:function(){expForm(z);}}; }
+  if(r.a==="inc"){ var u={id:id,amount:r.v,date:r.date,note:r.note||"",carId:r.carId||""}; state.incomes.unshift(u); return {t:"Доход: "+fmt(r.v),s:join(sm,r.note,carName(r.carId)),open:function(){incomeForm(u);}}; }
+  return "Не понял"; }
+function entryName(h){ var x=h.x; return h.t==="job"?jobLabel(x)+(jobWho(x)?", "+jobWho(x):""):({debt:"Долг",pay:"Оплата",sal:"Зарплата",exp:x.cat,inc:"Доход",fine:"Штраф"})[h.t]+(h.c?" "+h.c.name:h.w&&byId(state.workers,h.w)?" "+byId(state.workers,h.w).name:"")+", "+fmt(x.amount); }
+function removeEntry(h){ var x=h.x; function no(y){return y!==x;}
+  if(h.t==="job") return dropJob(x); if(h.t==="debt"){ if(r2(num(h.c.debt)-num(x.amount))<num(h.c.paid)){ toast("Сначала удалите оплату по этому долгу"); return false; } h.c.debts=h.c.debts.filter(no); }
+  if(h.t==="pay") h.c.payments=h.c.payments.filter(no); if(h.t==="exp"||h.t==="sal") state.expenses=state.expenses.filter(no); if(h.t==="inc") state.incomes=state.incomes.filter(no); if(h.t==="fine") h.man.fines=h.man.fines.filter(no); return true; }
+function changeEntry(r){ var h=r.hit, x=h.x;
+  if(h.t==="job"){ var o={}; if(r.v) o.price=r.v; if(r.qty) o.qty=r.qty; if(r.kind) o.kind=r.kind; if(r.date) o.date=r.date; if(r.client){ o.clientId=r.client; o.who=client(r.client).name; } if(!Object.keys(o).length) return "Не понял, на что исправить"; return putJob(x,o)?"":PAIDMSG; }
+  if(!r.v&&!r.date&&!r.client) return "Не понял, на что исправить"; var v=r.v||x.amount, c=h.c;
+  if(c){ var to=r.client?client(r.client):c, same=to===c, d=num(to.debt), p=num(to.paid);
+    if(h.t==="debt"&&r2(num(c.debt)-num(x.amount)+(same?v:0))<num(c.paid)) return "Долг станет меньше, чем уже оплачено";
+    if(h.t==="pay"&&v>r2(d-p+(same?num(x.amount):0))) return "Это больше, чем должен "+to.name;
+    if(!same){ var k=h.t==="debt"?"debts":"payments"; c[k]=c[k].filter(function(y){return y!==x;}); to[k].push(x); h.c=to; recount(c); recount(to); } }
+  x.amount=v; if(r.date) x.date=r.date; return ""; }
+
+/* text: сказанное или написанное */
+function runVoice(text){ voiceText=text; go(parseVoice(text)); 
+  function go(list){
+    var r=list[0]; if(!r||r.a==="no"){ voiceSheet("no",r&&r.say); return; }
+    if(r.a==="say"){ voiceSheet("say",r.say); return; } if(r.a==="open"){ hideSheet(); nav(r.v); return; } if(r.a==="undo"){ undoVoice(); return; }
+    if(r.a==="del"){ if(!r.hit){ voiceSheet("no","Не нашёл такую запись"); return; } confirmSheet("Удалить запись: "+entryName(r.hit)+"?",function(){ var b=snap(); if(removeEntry(r.hit)){ finish(b,[{t:"Удалено: "+entryName(r.hit),s:""}]); } }); return; }
+    var bad=list.find(function(x){return x.who&&x.who.many;}); // несколько клиентов с таким именем
+    if(bad){ choose("Какой клиент?",bad.who.many.map(function(id){ var c=client(id); return [c.name+(c.phone?", "+c.phone:""),function(){ var key=bad.who.many.join(); list.forEach(function(x){ if(x.who&&x.who.many&&x.who.many.join()===key) x.who={id:id}; }); go(list); }]; })); return; }
+    var sm=list.find(function(x){ var v=x.a==="job"?x.price:x.v; return x.small&&v>0&&v<1000; }); // «пятьдесят»: это 50 или 50 тысяч?
+    if(sm){ var f=sm.a==="job"?"price":"v", n=sm[f]; choose("Какая сумма?",[[fmt(n*1000),function(){sm[f]=n*1000;sm.small=false;go(list);}],[fmt(n),function(){sm.small=false;go(list);}]]); return; }
+    if(r.a==="edit"){ if(!r.hit){ voiceSheet("no","Не нашёл такую запись"); return; } var b=snap(), was=entryName(r.hit), e=changeEntry(r); if(e){ voiceSheet("no",e); return; } state.clients.forEach(recount); finish(b,[{t:"Исправлено: "+entryName(r.hit),s:"было: "+was}]); return; }
+    var need=list.length===1&&r.a==="job"&&!r.who&&r.pay!=="exp"; if(need){ hideSheet(); jobForm(null,{date:r.date,kind:r.kind,dir:r.dir,qty:r.qty,price:r.price,pay:r.pay,workerId:r.workerId,carId:r.carId}); toast("Осталось указать имя"); return; }
+    var before=snap(), res=[]; for(var i=0;i<list.length;i++){ var x=perform(list[i]); if(typeof x==="string"){ unsnap(before); voiceSheet("no",x); return; } res.push(x); }
+    var d=list[0].date; month=monthKey(d); workDay=d; finish(before,res);
+  } }
+function choose(title,opts){ openSheet('<h3>'+title+'</h3>'+opts.map(function(o,i){return '<button class="btn '+(i?'ghost ':'')+'block" style="margin-bottom:10px" data-n="'+i+'">'+esc(o[0])+'</button>';}).join("")+'<button class="btn ghost block" data-a="close">Отмена</button>',function(s){ s.querySelectorAll("[data-n]").forEach(function(b){ b.onclick=function(){ opts[+b.getAttribute("data-n")][1](); }; }); }); }
+function snap(){ return JSON.stringify(state); } function unsnap(t){ state=JSON.parse(t); }
+function finish(before,res){ save(); voiceUndo={before:before,after:snap()}; render(true); voiceSheet("done",res); }
+function undoVoice(){ if(!voiceUndo){ voiceSheet("no","Отменять нечего"); return; } if(snap()!==voiceUndo.after){ voiceUndo=null; voiceSheet("no","После этого были другие изменения. Удалите запись вручную или скажите «Удали последнюю»."); return; } unsnap(voiceUndo.before); voiceUndo=null; hideSheet(); done("Отменено"); }
+
+/* ---------- окно голоса ---------- */
+function typeBox(){ return '<div class="qrow" style="margin:14px 0 4px"><input id="v_text" autocomplete="off" aria-label="Фраза" placeholder="Или напишите" value="" style="flex:2;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);color:var(--text)"><button class="btn" data-a="voiceGo">Готово</button></div>'; }
+function voiceSheet(mode,x){ var again=A?'<button class="btn block" style="margin-top:4px" data-a="talk">'+ic("mic")+'Сказать ещё</button>':'', eg='<div style="margin-top:12px">'+EG.map(function(e){return '<p class="eg">«'+e+'»</p>';}).join("")+'</div>', h;
+  if(mode==="done") h='<h3>Записал</h3>'+x.map(function(r,i){return '<div class="did">'+esc(r.t)+(r.s?'<small>'+esc(r.s)+'</small>':'')+'</div>';}).join("")+'<p class="eg">Фраза: '+esc(voiceText)+'</p><div class="sheet-actions" style="margin:12px 0">'+(x.length===1&&x[0].open?'<button class="btn ghost" data-fix>Исправить</button>':'')+'<button class="btn ghost red" data-a="voiceUndo">Отменить</button></div>'+again+(A?'':typeBox());
+  else if(mode==="say") h='<h3>Ответ</h3><div class="did">'+esc(x)+'</div>'+again+(A?'':typeBox());
+  else if(mode==="no") h='<h3>Не записал</h3><div class="did">'+esc(x||"Не понял фразу")+(voiceText?'<small>Фраза: '+esc(voiceText)+'</small>':'')+'</div>'+again+typeBox()+eg;
+  else h='<h3 style="text-align:center">'+(A?'Говорите':'Напишите, что записать')+'</h3>'+(A?'<button class="mic on" data-a="voiceStop" aria-label="Закончить">'+ic("mic")+'</button><div class="heard" id="v_heard" aria-live="polite">Слушаю…</div>':'<p class="muted" style="font-size:13px;text-align:center;margin:0">Здесь можно проверить фразы текстом. Микрофон работает в приложении на телефоне.</p>')+typeBox()+eg;
+  openSheet(h+'<button class="btn ghost block" style="margin-top:12px" data-a="close">Закрыть</button>',function(s){ var f=s.querySelector("[data-fix]"); if(f) f.onclick=function(){ x[0].open(); };
+    var t=s.querySelector("#v_text"); if(t){ if(mode==="no") t.value=voiceText; t.onfocus=function(){ if(voiceOn) stopVoice(); }; t.onkeydown=function(e){ if(e.key==="Enter"){ e.preventDefault(); ACT.voiceGo(); } }; } }); }
+function stopVoice(){ voiceOn=false; if(A) A.voiceCancel(); }
+function names(){ return state.clients.slice(0,60).concat(state.workers,state.cars).map(function(x){return x.name;}).concat(["щебень","песок","мусор","контейнер","контейнера щебня","контейнер мусора"]); }
+/* ответы телефона: ready, partial, final, error, state */
+window.onVoice=function(k,t){
+  if(k==="state"){ voiceInfo=t; var p=document.getElementById("voiceState"); if(p) p.textContent=voiceState(); return; }
+  if(k==="toast"){ toast(t); return; }
+  if(!voiceOn) return; var h=document.getElementById("v_heard");
+  if(k==="partial"){ if(h&&t) h.textContent=t; return; }
+  if(k==="final"){ voiceOn=false; if(t) runVoice(t); else { voiceText=""; voiceSheet("no","Ничего не услышал"); } return; }
+  if(k==="error"){ voiceOn=false; voiceText=""; voiceSheet("no",t); } };
+function voiceState(){ return {on:"Русский язык скачан. Голос работает без интернета.",off:"Русский язык ещё не скачан. Сейчас голосу нужен интернет.",none:"На этом телефоне нет распознавания речи. Фразы можно писать текстом.",load:"Русский язык скачивается. Это может занять несколько минут."}[voiceInfo]||"Чтобы голос работал без интернета, один раз скачайте русский язык. Всё остальное в приложении и так работает без интернета."; }
+(function(){ var close=hideSheet; hideSheet=function(){ if(voiceOn) stopVoice(); close(); }; })();
+Object.assign(ACT,{
+  talk:function(){ if(voiceOn) stopVoice(); voiceText=""; voiceSheet("listen"); if(A){ voiceOn=true; A.voiceStart(JSON.stringify(names())); } },
+  voiceStop:function(){ if(A) A.voiceStop(); }, voiceGo:function(){ var t=val("v_text"); if(voiceOn) stopVoice(); if(t) runVoice(t); else toast("Напишите фразу"); },
+  voiceUndo:undoVoice, voiceSetup:function(){ A.voiceDownload(); }
+});
 
 /* ---------- запуск ---------- */
-load(); if(getPin()) showLock("enter","Введите PIN"); render(); syncReminders(); if(A) A.setPrivate(!!getPin());
+load(); if(getPin()) showLock("enter","Введите PIN"); render(); syncReminders(); if(A){ A.setPrivate(!!getPin()); A.voiceCheck(); }
 </script>
 </body>
 </html>

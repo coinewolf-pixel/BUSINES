@@ -33,11 +33,13 @@ import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
 
-    private static final int SAVE = 1, OPEN = 2, UNLOCK = 3, NOTIFY = 4;
+    private static final int SAVE = 1, OPEN = 2, UNLOCK = 3, NOTIFY = 4, MIC = 5;
     private static final int MAX_FILE = 20 * 1024 * 1024;
 
     private WebView web;
     private long stoppedAt;
+    private Voice voice;
+    private java.util.ArrayList<String> voiceNames;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,6 +58,7 @@ public class MainActivity extends Activity {
                 return true; // внутри приложения открывается только своя страница
             }
         });
+        voice = new Voice(this, (k, t) -> js("window.onVoice&&onVoice(" + JSONObject.quote(k) + "," + JSONObject.quote(t) + ")"));
         web.addJavascriptInterface(new Bridge(), "Android");
 
         FrameLayout root = new FrameLayout(this);
@@ -82,6 +85,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
+        voice.cancel(); // микрофон не работает, когда приложение свёрнуто
+        js("window.voiceOn&&hideSheet()");
         stoppedAt = android.os.SystemClock.elapsedRealtime();
     }
 
@@ -159,6 +164,10 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] p, int[] r) {
         if (code == NOTIFY) js("onNotify(" + Reminders.allowed(this) + ")");
+        if (code == MIC) {
+            if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) voice.start(voiceNames);
+            else js("onVoice('error','Разрешите микрофон для «Мой бизнес» в настройках телефона')");
+        }
     }
 
     /** Функции телефона, доступные странице приложения. Вызываются не в главном потоке. */
@@ -207,6 +216,41 @@ public class MainActivity extends Activity {
         public void openFile() {
             runOnUiThread(() -> start(new Intent(Intent.ACTION_OPEN_DOCUMENT)
                     .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), OPEN));
+        }
+
+        @JavascriptInterface
+        public void voiceStart(String json) {
+            java.util.ArrayList<String> names = new java.util.ArrayList<>();
+            try {
+                org.json.JSONArray a = new org.json.JSONArray(json);
+                for (int i = 0; i < a.length(); i++) names.add(a.getString(i));
+            } catch (org.json.JSONException ignored) {
+            }
+            runOnUiThread(() -> {
+                voiceNames = names;
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) voice.start(names);
+                else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, MIC);
+            });
+        }
+
+        @JavascriptInterface
+        public void voiceStop() {
+            runOnUiThread(voice::stop);
+        }
+
+        @JavascriptInterface
+        public void voiceCancel() {
+            runOnUiThread(voice::cancel);
+        }
+
+        @JavascriptInterface
+        public void voiceCheck() {
+            runOnUiThread(voice::check);
+        }
+
+        @JavascriptInterface
+        public void voiceDownload() {
+            runOnUiThread(voice::download);
         }
 
         @JavascriptInterface

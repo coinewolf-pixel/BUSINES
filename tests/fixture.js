@@ -8,4 +8,5 @@
       {id:"c3",name:"Давид К.",phone:"",due:day(-3),note:"",debts:[{date:m1,amount:45000,note:"Ремонт"}],payments:[]}],
     workers:[{id:"w1",name:"Ашот Григорян",position:"Водитель",phone:"093 00 00 00",salary:120000,hired:md(-3,"01"),active:true,fines:[{date:t,amount:5000,note:"Опоздание"}]},{id:"w2",name:"Лиана М.",position:"Менеджер",phone:"",salary:150000,hired:md(-2,"01"),active:true}],
     expenses:[{cat:"Аренда",amount:200000,date:t,note:"Офис"},{cat:"Зарплата",amount:40000,date:t,note:"Аванс — Ашот Григорян",workerId:"w1",advance:true},{cat:"Топливо",amount:18000,date:t,note:"",carId:"v1"},{cat:"Аренда",amount:60000,date:m1,note:"Офис"}]});
+  [["Щебень","out",2,"c1",60000,"debt","w1","v1"],["Песок","out",1,"c2",40000,"paid","w1","v1"],["Контейнер","out",1,"c3",0,"debt","w1",""],["Мусор","in",3,"c2",45000,"paid","","v2"],["Щебень","in",4,"",80000,"exp","","v2"]].forEach(function(x,i){ putJob(null,{date:i<4?t:day(-1),kind:x[0],dir:x[1],qty:x[2],clientId:x[3],who:x[3]?"":"Карьер",price:x[4],pay:x[5],workerId:x[6],carId:x[7],note:""}); });
   view="home"; month=curMonth(); save(); render(); window.scrollTo(0,0); })()
