@@ -281,7 +281,7 @@ public class MainActivity extends Activity {
             Intent i = Build.VERSION.SDK_INT >= 26
                     ? new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
                     : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
-            runOnUiThread(() -> start(i, 0));
+            runOnUiThread(() -> start(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), 0));
         }
 
         /** С включённым PIN не показываем содержимое в списке недавних приложений. */

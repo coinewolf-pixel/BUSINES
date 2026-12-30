@@ -93,7 +93,8 @@ class Voice implements RecognitionListener {
     private void openSettings() {
         out.send("toast", "Выберите голосовой ввод Google и скачайте русский язык для работы офлайн");
         try {
-            app.startActivity(new Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS));
+            app.startActivity(new Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Exception e) {
             out.send("toast", "Откройте настройки телефона: Язык и ввод, Голосовой ввод");
         }
